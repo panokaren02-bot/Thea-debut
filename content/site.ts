@@ -314,7 +314,7 @@ const SECTION_DECOS = {
 
 // Principal sponsors Google Apps Script — used by the main page and /inviteone
 // ⚠ check — every googleAPI URL below still points to the template's sheets.
-const SPONSORS_API = "https://script.google.com/macros/s/AKfycbz0Ndy92Ddr9oFPKABEOYsvsO6KUXl4kk-JaPhewoYgMpmW_wGIrel0P7-Vx6elbcs/exec"
+const SPONSORS_API = "https://script.google.com/macros/s/AKfycbyVu19ZNyrdud_zsoAKw4gS9a__h-u5DPhTvnkzatJjx2QxIXQMTMA6pOuXEqxG5Lf-/exec"
 
 export const siteConfig = {
   siteUrl: SITE_URL,
@@ -357,16 +357,16 @@ export const siteConfig = {
     backgroundMusic: BRAND.backgroundMusic,
   },
   googleAPI:{
-    messageForm: "https://docs.google.com/forms/d/e/1FAIpQLSeiWYHZH0Cikyw56VpmboL81080FtEM2qTA5wk37GRde7MEMQ/formResponse", // ⚠ check
-    message: "https://script.google.com/macros/s/AKfycbwJopsjlONOJgczhBqj-NT89Vxo5RiBCN5OIxVd5ZNJeb5h4oDAZCLZO9d66C56NR81HA/exec", // ⚠ check
-    guestList: "https://script.google.com/macros/s/AKfycbyAql9Jraj7bDw0tOa17fRPXzZafjPqCrNSkBXyZi1iBSf2cPE5vH6CCqbzx1Qwx_j9wg/exec", // ⚠ check
-    guestRequest: "https://script.google.com/macros/s/AKfycbx8v7bDxuk45mf_HLYhpE4T_jjJH8tVuJTDwq6vf3UDXOv0hnSMfZ3Wv2X2eFUs7EIehA/exec", // ⚠ check
-    entourage: "https://script.google.com/macros/s/AKfycbwmtA5nr4Qd-r_4GUzDl-FN139c9YHZ7Ji5ckyDemdN7NfRtXtZ3kzlSmwqMR0zlwPm2w/exec", // ⚠ check
+    messageForm: "https://docs.google.com/forms/d/e/1FAIpQLScoi1xoZheaBpiZrSZoqkjCRsufjPvf7VYaOEVjMAQY6Joq8Q/formResponse", // ⚠ check
+    message: "https://script.google.com/macros/s/AKfycbyAVJvBsCaQ9jp8aG6kMCPmmez3joBncEiDoGf6rj3G5seKOZanwAs6Eqms_6k8OIS0/exec", // ⚠ check
+    guestList: "https://script.google.com/macros/s/AKfycbxUG8HRggNmS8u9v7sxPmW_Hc8MJ6fUK_LSgzOj3stDNPJKuG_FjBVhFGpcaaIY45iD/exec", // ⚠ check
+    guestRequest: "https://script.google.com/macros/s/AKfycbxqREaf1-sN3k7uw5dmYLeBTvHYXUfS_2piRybcjEgy5VyuF21c7mnVWKAWQNJfC0Yp/exec", // ⚠ check
+    entourage: "https://script.google.com/macros/s/AKfycbzJrcvzOJ6nfPOHOIQBBnVoECfJv-NbVBdvQ0DRuHvd2D6z3Tiv3UadVx0sL5AXquZP/exec", // ⚠ check
     sponsors: SPONSORS_API,
     // Principal sponsors shown on /inviteone and /invitetwo (entourage section)
     sponsorsInviteOne: SPONSORS_API,
-    sponsorsInviteTwo: "https://script.google.com/macros/s/AKfycbz0Ndy92Ddr9oFPKABEOYsvsO6KUXl4kk-JaPhewoYgMpmW_wGIrel0P7-Vx6elbcs/exec",
-    googleShare: "https://docs.google.com/spreadsheets/d/1uNdninGTgugmzspWeI0UdSXtSNWIUprPsLVjHMl-inM/edit?usp=sharing", // ⚠ check
+    sponsorsInviteTwo: "https://script.google.com/macros/s/AKfycbyVu19ZNyrdud_zsoAKw4gS9a__h-u5DPhTvnkzatJjx2QxIXQMTMA6pOuXEqxG5Lf-/exec",
+    googleShare: "https://docs.google.com/spreadsheets/d/1XmKMfpMCB2Rawd8tzEWJG-q9v_KdqL6gIu9WocJyUao/edit?usp=sharing", // ⚠ check
     videoMessageForm:
       "https://docs.google.com/forms/d/e/1FAIpQLSfeGlEl4CMXWefdvCw6AOPHFS1ROku_rs-Gbofa2LkVJ0sLGQ/viewform",
   },
@@ -1604,7 +1604,7 @@ export const siteConfig = {
   snapShare: {
     // ⚠ check — Google Drive upload folder + its QR are still from the template
     googleDriveLink:
-      "https://drive.google.com/drive/folders/1gtJslPNpyWQUtmd9wBvunbTxdYrO1kzT?usp=sharing",
+      "https://drive.google.com/drive/folders/1iM4yYoY8KdK-Fw4uuXKXaNeK3MmzdgHT?usp=sharing",
     albumQR: "/QR/AlbumQR.png",
     hashtag: HASHTAGS,
     instructions: "After the party, scan this code or tap Upload Photos to add your pictures and videos to our shared album. I'd love to see the night through your eyes!",
