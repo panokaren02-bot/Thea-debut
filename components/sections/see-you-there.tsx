@@ -34,6 +34,8 @@ const PHOTO_HOLD_MS = 6000
 const titleSize = "clamp(2.85rem, 13.5vw, 6.75rem)"
 const photoTitleShadow =
   "0 1px 0 rgb(255 250 244 / 28%), 0 2px 18px rgb(42 34 28 / 55%), 0 12px 36px rgb(42 34 28 / 40%)"
+// Smaller text on the photo needs a tighter, darker shadow to stay crisp
+const photoTextShadow = "0 1px 2px rgb(20 8 30 / 85%), 0 2px 10px rgb(20 8 30 / 65%)"
 
 const CORNER_DECO_CLASS =
   "block h-auto w-auto max-w-[150px] sm:max-w-[230px] md:max-w-[300px] lg:max-w-[360px] select-none opacity-90"
@@ -119,13 +121,13 @@ function PlainSeeYouThere() {
         whileInView="show"
         viewport={{ once: true, amount: 0.3 }}
       >
-        {plain.eyebrow ? (
+        {content.eyebrow ? (
           <motion.p
             variants={rise}
             className={`${cinzel.className} text-[0.65rem] font-semibold uppercase tracking-[0.3em] sm:text-xs`}
             style={onBg}
           >
-            {plain.eyebrow}
+            {content.eyebrow}
           </motion.p>
         ) : null}
 
@@ -144,13 +146,13 @@ function PlainSeeYouThere() {
           </span>
         </motion.h2>
 
-        {plain.script ? (
+        {content.script ? (
           <motion.p
             variants={rise}
             className={`${aboveTheBeyond.className} mt-3 text-[1.5rem] leading-tight sm:mt-4 sm:text-[2rem] md:text-[2.35rem]`}
             style={onBg}
           >
-            {fill(plain.script)}
+            {fill(content.script)}
           </motion.p>
         ) : null}
 
@@ -160,13 +162,22 @@ function PlainSeeYouThere() {
           <span className="h-px w-12 sm:w-20" style={{ background: "var(--color-on-pattern-line)" }} />
         </motion.div>
 
-        {plain.message ? (
+        {content.message ? (
           <motion.p
             variants={rise}
             className="font-goudy-italic mx-auto mt-4 max-w-md text-sm leading-relaxed sm:mt-5 sm:text-base"
             style={{ ...onBg, fontWeight: 600 }}
           >
-            {fill(plain.message)}
+            {fill(content.message)}
+          </motion.p>
+        ) : null}
+        {content.signature ? (
+          <motion.p
+            variants={rise}
+            className={`${aboveTheBeyond.className} mt-3 text-[1.35rem] leading-tight sm:text-[1.7rem]`}
+            style={onBg}
+          >
+            {fill(content.signature)}
           </motion.p>
         ) : null}
 
@@ -226,6 +237,7 @@ function PhotoSeeYouThere() {
   const siteConfig = useSiteConfig()
   const content = siteConfig.seeYouThere
   const alt = fillCelebrant(content.photoAlt, siteConfig)
+  const fill = (text: string) => fillCelebrant(text, siteConfig)
   const { mobile, desktop } = content.photos
   const reduceMotion = useReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
@@ -238,7 +250,7 @@ function PhotoSeeYouThere() {
   }, [reduceMotion, slideCount])
 
   return (
-    <section id="see-you-there" className={`${theSeasons.variable} relative isolate w-full overflow-hidden`}>
+    <section id="see-you-there" className={`${theSeasons.variable} ${aboveTheBeyond.variable} relative isolate w-full overflow-hidden`}>
       <div className="relative min-h-[100svh] w-full">
         {/* Phones: portrait photos · tablets / desktops: landscape photos */}
         {mobile.length > 0 && (
@@ -257,28 +269,39 @@ function PhotoSeeYouThere() {
             activeIndex={activeIndex}
             alt={alt}
             className="hidden md:block"
-            imageClassName="object-[center_40%]"
+            imageClassName="object-[center_28%]"
             sizes="100vw"
           />
         )}
 
+        {/* Light shade at the top (keeps the face bright), deep purple from the middle down
+            so the text in the lower part always sits on a dark, readable backdrop */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgb(20 16 12 / 38%) 0%, rgb(20 16 12 / 18%) 38%, rgb(20 16 12 / 12%) 58%, rgb(20 16 12 / 42%) 100%)",
+              "linear-gradient(180deg, rgb(20 8 30 / 30%) 0%, rgb(20 8 30 / 0%) 22%, rgb(20 8 30 / 0%) 38%, rgb(30 11 51 / 55%) 58%, rgb(24 8 40 / 86%) 80%, rgb(18 6 30 / 94%) 100%)",
           }}
           aria-hidden
         />
 
-        <div className="absolute inset-0 flex items-center justify-center px-5 pb-[18vh] pt-16 sm:pb-[14vh]">
-          <motion.h2
-            className="relative text-center"
-            initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
-            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            viewport={{ once: true, amount: 0.45 }}
-            transition={{ duration: 0.9, ease: entryEase }}
-          >
+        <motion.div
+          className="absolute inset-0 flex flex-col items-center justify-end px-6 pb-[11svh] pt-16 text-center sm:pb-[9svh]"
+          variants={stagger}
+          initial={reduceMotion ? false : "hidden"}
+          whileInView="show"
+          viewport={{ once: true, amount: 0.45 }}
+        >
+          {content.eyebrow ? (
+            <motion.p
+              variants={rise}
+              className={`${cinzel.className} mb-3 text-[0.72rem] font-semibold uppercase tracking-[0.3em] sm:mb-4 sm:text-sm`}
+              style={{ color: IVORY, textShadow: photoTextShadow }}
+            >
+              {content.eyebrow}
+            </motion.p>
+          ) : null}
+          <motion.h2 variants={rise} className="relative">
             <span className="sr-only">
               {content.titleLine1} {content.titleLine2}
             </span>
@@ -292,7 +315,34 @@ function PhotoSeeYouThere() {
               <SpecialCharFont text={content.titleLine2} />
             </span>
           </motion.h2>
-        </div>
+          {content.script ? (
+            <motion.p
+              variants={rise}
+              className={`${aboveTheBeyond.className} mt-2 text-[1.75rem] leading-tight sm:mt-3 sm:text-[2.2rem] md:text-[2.6rem]`}
+              style={{ color: "var(--color-welcome-gold)", textShadow: photoTextShadow }}
+            >
+              {fill(content.script)}
+            </motion.p>
+          ) : null}
+          {content.message ? (
+            <motion.p
+              variants={rise}
+              className="font-goudy-italic mx-auto mt-3 max-w-md text-[0.95rem] leading-relaxed sm:mt-4 sm:text-lg"
+              style={{ color: IVORY, textShadow: photoTextShadow, fontWeight: 600 }}
+            >
+              {fill(content.message)}
+            </motion.p>
+          ) : null}
+          {content.signature ? (
+            <motion.p
+              variants={rise}
+              className={`${aboveTheBeyond.className} mt-3 text-[1.45rem] leading-tight sm:text-[1.8rem]`}
+              style={{ color: IVORY, textShadow: photoTextShadow }}
+            >
+              {fill(content.signature)}
+            </motion.p>
+          ) : null}
+        </motion.div>
       </div>
     </section>
   )

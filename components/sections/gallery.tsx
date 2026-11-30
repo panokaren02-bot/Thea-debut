@@ -5,13 +5,13 @@ import { createPortal } from "react-dom"
 import Image from "next/image"
 import Link from "next/link"
 import localFont from "next/font/local"
-import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react"
+import { X, ChevronLeft, ChevronRight } from "lucide-react"
 import { Cinzel } from "next/font/google"
+import { useReducedMotion, useScroll } from "motion/react"
 import { Section } from "@/components/section"
 import { sectionType } from "@/lib/section-typography"
 import { useSiteConfig } from "@/hooks/use-site-config"
-import { PlainBubbles } from "@/components/loader/PlainBubbles"
-import "@/components/loader/loading-screen.css"
+import { MotifBackground } from "@/components/sections/love-story-motif"
 import "@/components/sections/love-story-red.css"
 
 const cinzel = Cinzel({
@@ -31,8 +31,8 @@ const aboveTheBeyond = localFont({
   variable: "--font-above-beyond",
 })
 
-// Red velvet vibe, same as My Story and /gallery: white + gold text on a red circle
-// pattern (circle + corner colors: components/sections/love-story-red.css)
+// Same look as My Story: white + gold text on the purple gradient, with the shared motif
+// (gold sun-star pattern behind, butterflies resting on the photos above)
 const C = {
   title: "#fff",
   script: "var(--color-welcome-gold)",
@@ -45,47 +45,40 @@ const C = {
   light: "var(--color-motif-soft)",
 } as const
 
-const sectionBg = "color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep))"
+const sectionBg =
+  "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 62%, var(--color-coastal-deep)) 100%)"
 
 const textLift =
   "0 1px 2px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent), 0 2px 14px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent)"
 
-const lineRight = {
-  background: "linear-gradient(to right, transparent, var(--color-welcome-gold))",
-} as const
-const lineLeft = {
-  background: "linear-gradient(to left, transparent, var(--color-welcome-gold))",
-} as const
-
-// Photos sit bare on the pattern — no mat, border or inner line; just a soft drop shadow
+// Photos: soft drop shadow plus a faint gold hairline so each tile reads as framed
 const frameStyle: React.CSSProperties = {
-  boxShadow: "0 16px 32px -14px color-mix(in srgb, var(--color-coastal-deep) 70%, transparent)",
+  boxShadow:
+    "0 18px 36px -16px color-mix(in srgb, var(--color-coastal-deep) 75%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-welcome-gold) 28%, transparent)",
 }
 
-const badgeStyle: React.CSSProperties = {
-  backgroundColor: "color-mix(in srgb, var(--color-coastal-deep) 60%, transparent)",
-  color: C.light,
+// Darkens the bottom of each photo so the ghost number stays legible
+const bottomShade: React.CSSProperties = {
+  background:
+    "linear-gradient(to top, color-mix(in srgb, var(--color-coastal-deep) 70%, transparent) 0%, transparent 45%)",
 }
 
-const CORNER_DECO_CLASS =
-  "red-corner-deco block h-auto w-auto max-w-[130px] sm:max-w-[200px] md:max-w-[260px] lg:max-w-[320px] select-none"
+const pad2 = (n: number) => String(n).padStart(2, "0")
 
-function DecoImg({ src, className }: { src: string; className: string }) {
+// Large outlined "ghost" number in the photo's bottom-left corner; fills with gold on hover
+function GhostNumber({ n, size }: { n: number; size: string }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} loading="lazy" decoding="async" alt="" aria-hidden="true" className={className} />
-  )
-}
-
-function DiamondDivider({ children }: { children?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-center gap-2">
-      <span className="h-px w-10 sm:w-16 md:w-20" style={lineRight} />
-      {children ?? (
-        <span className="h-1.5 w-1.5 rotate-45" style={{ background: C.accent }} aria-hidden />
-      )}
-      <span className="h-px w-10 sm:w-16 md:w-20" style={lineLeft} />
-    </div>
+    <span
+      aria-hidden
+      className={`${cinzel.className} pointer-events-none absolute bottom-0 left-2 select-none font-semibold leading-[0.8] tracking-[-0.02em] text-white/10 transition-colors duration-500 group-hover:text-[color:color-mix(in_srgb,var(--color-welcome-gold)_45%,transparent)] sm:left-3`}
+      style={{
+        fontSize: size,
+        WebkitTextStroke: "1px color-mix(in srgb, var(--color-welcome-gold) 85%, transparent)",
+        textShadow: "0 2px 12px color-mix(in srgb, var(--color-coastal-deep) 40%, transparent)",
+      }}
+    >
+      {pad2(n)}
+    </span>
   )
 }
 
@@ -133,7 +126,6 @@ type GalleryItem = { image: string; text: string }
 export function Gallery() {
   const { gallery } = useSiteConfig()
   const galleryItems: GalleryItem[] = gallery.images
-  const decos = gallery.decos
   // Desktop mosaic: 1 featured (fills 4 cells) + 8 tiles = 12 cells → whole rows at 3 or 4 columns
   const DESKTOP_TILES = 9
   const desktopItems = galleryItems.slice(0, DESKTOP_TILES)
@@ -141,7 +133,7 @@ export function Gallery() {
 
   const [selectedImage, setSelectedImage] = useState<GalleryItem | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [isLoading, setIsLoading] = useState(true)
+  const [activeSlide, setActiveSlide] = useState(0)
   const [isMounted, setIsMounted] = useState(false)
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const [touchDeltaX, setTouchDeltaX] = useState(0)
@@ -153,6 +145,11 @@ export function Gallery() {
   const [panStart, setPanStart] = useState<{ x: number; y: number; panX: number; panY: number } | null>(null)
   const pointerStart = useRef({ x: 0, y: 0, dragging: false })
   const swipeConsumed = useRef(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: rootRef, offset: ["start end", "end start"] })
+
+  const clamp = (val: number, min: number, max: number) => Math.min(max, Math.max(min, val))
 
   const resetZoom = useCallback(() => {
     setZoomScale(1)
@@ -186,10 +183,14 @@ export function Gallery() {
     setIsMounted(true)
   }, [])
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 500)
-    return () => clearTimeout(timer)
-  }, [])
+  // Mobile carousel: track which card is centered for the progress bar
+  const handleCarouselScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const el = event.currentTarget
+    const card = el.firstElementChild as HTMLElement | null
+    if (!card) return
+    const step = card.offsetWidth + 12 // card width + gap-3
+    setActiveSlide(clamp(Math.round(el.scrollLeft / step), 0, galleryItems.length - 1))
+  }
 
   const navigateImage = useCallback((direction: 'prev' | 'next') => {
     setCurrentIndex((prevIndex) => {
@@ -243,41 +244,21 @@ export function Gallery() {
     }
   }, [selectedImage, currentIndex, galleryItems])
 
-  const clamp = (val: number, min: number, max: number) => Math.min(max, Math.max(min, val))
-
   return (
     <div
-      className={`gallery-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-hidden`}
+      ref={rootRef}
+      className={`gallery-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-clip`}
       style={{ background: sectionBg }}
     >
-      <PlainBubbles />
+      <MotifBackground progress={scrollYProgress} animate={!reduceMotion} rootRef={rootRef} />
       <Section
         id="gallery"
         className="relative z-10 overflow-hidden pt-14 pb-10 sm:pt-16 sm:pb-12 md:pt-20 md:pb-16 lg:pt-24 lg:pb-20"
       >
-        {/* Corner decorations */}
-        <div className="pointer-events-none absolute left-0 top-0 z-10">
-          <DecoImg src={decos.topLeft} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute right-0 top-0 z-10">
-          <DecoImg src={decos.topRight} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 left-0 z-10">
-          <DecoImg src={decos.bottomLeft} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 right-0 z-10">
-          <DecoImg src={decos.bottomRight} className={CORNER_DECO_CLASS} />
-        </div>
-
       {/* Header */}
       <div className="relative z-20 mx-auto mb-8 max-w-5xl px-3 text-center sm:mb-10 sm:px-4 md:mb-12">
-        <DecoImg
-          src={decos.headerOrnament}
-          className="mx-auto mb-3 block h-auto w-28 select-none sm:mb-4 sm:w-36 md:w-44"
-        />
-        <DiamondDivider />
         <p
-          className={`${cinzel.className} mx-auto mt-4 max-w-[20rem] px-2 text-[0.6875rem] font-semibold leading-snug tracking-[0.12em] uppercase min-[400px]:max-w-none min-[400px]:text-[0.75rem] min-[400px]:tracking-[0.16em] sm:mt-5 sm:text-[0.9375rem] sm:tracking-[0.2em] md:text-base md:tracking-[0.22em]`}
+          className={`${cinzel.className} mx-auto max-w-[20rem] px-2 text-[0.6875rem] font-semibold leading-snug tracking-[0.12em] uppercase min-[400px]:max-w-none min-[400px]:text-[0.75rem] min-[400px]:tracking-[0.16em] sm:mt-5 sm:text-[0.9375rem] sm:tracking-[0.2em] md:text-base md:tracking-[0.22em]`}
           style={{ color: C.eyebrow, textShadow: textLift }}
         >
           {gallery.eyebrow}
@@ -291,35 +272,10 @@ export function Gallery() {
         >
           {gallery.description}
         </p>
-
-        <div className="mt-5 sm:mt-6">
-          <DiamondDivider>
-            <span
-              className="flex h-7 w-7 items-center justify-center rounded-full sm:h-8 sm:w-8"
-              style={{
-                border: "1px solid color-mix(in srgb, var(--color-welcome-gold) 60%, transparent)",
-                background: C.paper,
-              }}
-            >
-              <Camera className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: C.accent }} aria-hidden />
-            </span>
-          </DiamondDivider>
-        </div>
       </div>
 
       {/* Gallery content */}
       <div className="relative z-20 w-full max-w-6xl mx-auto px-6 sm:px-10 md:px-12 pb-2 sm:pb-3">
-        {isLoading ? (
-          <div className="flex items-center justify-center h-64 sm:h-80 md:h-96">
-            <div
-              className="h-12 w-12 animate-spin rounded-full border-[3px]"
-              style={{
-                borderColor: "color-mix(in srgb, var(--color-welcome-gold) 25%, transparent)",
-                borderTopColor: C.accent,
-              }}
-            />
-          </div>
-        ) : (
           <>
             {/* Mobile: swipeable sliding gallery (scroll-snap carousel).
                 Full-bleed (cancels the wrapper's px-6) with 11% side padding, so every
@@ -329,11 +285,13 @@ export function Gallery() {
               <div
                 className="-mx-6 flex gap-3 overflow-x-auto px-[11%] pt-2 pb-6 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 aria-label="Gallery carousel"
+                onScroll={handleCarouselScroll}
               >
                 {galleryItems.map((item, index) => (
                   <button
                     key={item.image + index}
                     type="button"
+                    data-perch
                     className="group relative snap-center shrink-0 w-[78%] rounded-lg transition-transform duration-300 active:scale-[0.98]"
                     style={frameStyle}
                     onPointerDown={handleThumbPointerDown}
@@ -349,19 +307,36 @@ export function Gallery() {
                         sizes="78vw"
                         className="object-cover"
                       />
-                    </div>
-
-                    <div className="absolute top-2 right-2 rounded-full px-2 py-0.5 backdrop-blur-sm" style={badgeStyle}>
-                      <span className="text-[11px] font-medium tracking-wider">
-                        {index + 1}/{galleryItems.length}
-                      </span>
+                      <div className="pointer-events-none absolute inset-0" style={bottomShade} aria-hidden />
+                      <GhostNumber n={index + 1} size="4.5rem" />
                     </div>
                   </button>
                 ))}
               </div>
 
+              {/* Progress: thin gold bar + "03 / 17" */}
+              <div className="mx-auto mt-1 flex max-w-[78%] items-center gap-3" aria-hidden>
+                <span
+                  className="relative h-px flex-1 overflow-hidden"
+                  style={{ background: "color-mix(in srgb, var(--color-welcome-gold) 25%, transparent)" }}
+                >
+                  <span
+                    className="absolute inset-y-0 left-0 transition-[width] duration-300 ease-out"
+                    style={{
+                      width: `${((activeSlide + 1) / galleryItems.length) * 100}%`,
+                      background: C.accent,
+                    }}
+                  />
+                </span>
+                <span
+                  className={`${cinzel.className} text-[0.6875rem] tabular-nums tracking-[0.18em]`}
+                  style={{ color: C.light, textShadow: textLift }}
+                >
+                  {pad2(activeSlide + 1)} / {pad2(galleryItems.length)}
+                </span>
+              </div>
               <p
-                className={`${cinzel.className} mt-1 text-center tracking-[0.2em] uppercase ${sectionType.label}`}
+                className={`${cinzel.className} mt-3 text-center tracking-[0.2em] uppercase ${sectionType.label}`}
                 style={{ color: C.eyebrow, textShadow: textLift }}
               >
                 Swipe to explore
@@ -379,6 +354,7 @@ export function Gallery() {
                   <button
                     key={item.image + index}
                     type="button"
+                    data-perch={isMoreTile ? undefined : true}
                     className={`group relative w-full overflow-hidden rounded-xl text-left transition-transform duration-500 ease-out hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-welcome-gold)] ${featured ? "col-span-2 row-span-2" : ""}`}
                     style={frameStyle}
                     onPointerDown={handleThumbPointerDown}
@@ -394,7 +370,14 @@ export function Gallery() {
                         sizes={featured ? "(max-width: 1024px) 66vw, 560px" : "(max-width: 1024px) 33vw, 280px"}
                         className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
                       />
-                      {/* Soft wine wash on hover */}
+                      <div className="pointer-events-none absolute inset-0" style={bottomShade} aria-hidden />
+                      {!isMoreTile && (
+                        <GhostNumber
+                          n={index + 1}
+                          size={featured ? "clamp(5rem, 11vw, 9rem)" : "clamp(3rem, 5.5vw, 4.5rem)"}
+                        />
+                      )}
+                      {/* Soft purple wash on hover */}
                       <div
                         className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                         style={{
@@ -429,17 +412,6 @@ export function Gallery() {
                         </div>
                       )}
                     </div>
-
-                    {!isMoreTile && (
-                      <div
-                        className="absolute top-2.5 right-2.5 rounded-full px-2 py-0.5 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100"
-                        style={badgeStyle}
-                      >
-                        <span className="text-[11px] font-medium tracking-wider">
-                          {index + 1}/{galleryItems.length}
-                        </span>
-                      </div>
-                    )}
                   </button>
                 )
               })}
@@ -466,12 +438,7 @@ export function Gallery() {
             >
               {gallery.footnote}
             </p>
-            <DecoImg
-              src={decos.footerVine}
-              className="mx-auto mt-6 block h-auto w-56 select-none opacity-90 sm:mt-8 sm:w-72 md:w-96"
-            />
           </>
-        )}
       </div>
       </Section>
 

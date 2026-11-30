@@ -7,7 +7,8 @@ import { useAudio } from "@/contexts/audio-context"
 import { Cinzel, Lora } from "next/font/google"
 import localFont from "next/font/local"
 import { Music2, Disc3 } from "lucide-react"
-import { motion, useReducedMotion, type Variants } from "motion/react"
+import Image from "next/image"
+import { motion, useAnimationFrame, useReducedMotion, type Variants } from "motion/react"
 
 interface SpotifyPlaybackUpdate {
   playingURI: string
@@ -181,6 +182,128 @@ function DiamondDivider() {
   )
 }
 
+// Realistic black CD: the disc (label photo, data rings) spins; the rainbow reflection and glare
+// stay still, the way light sits on a real disc while it turns. Spins slowly at rest and
+// smoothly speeds up while the song plays, then coasts back down when paused.
+const DISC_IDLE_SPEED = 24 // degrees per second
+const DISC_PLAY_SPEED = 300
+
+function SpinningDisc({
+  playing,
+  still,
+  image,
+  label,
+}: {
+  playing: boolean
+  still: boolean
+  image?: string
+  label: string
+}) {
+  const spinRef = useRef<HTMLDivElement>(null)
+  const angle = useRef(0)
+  const speed = useRef(DISC_IDLE_SPEED)
+
+  useAnimationFrame((_, delta) => {
+    if (still || !spinRef.current) return
+    const dt = Math.min(delta / 1000, 0.05)
+    const target = playing ? DISC_PLAY_SPEED : DISC_IDLE_SPEED
+    // Spin up a little quicker than it spins down, like a real drive
+    const rate = target > speed.current ? 1.6 : 0.9
+    speed.current += (target - speed.current) * Math.min(1, rate * dt)
+    angle.current = (angle.current + speed.current * dt) % 360
+    spinRef.current.style.transform = `rotate(${angle.current}deg)`
+  })
+
+  return (
+    <div
+      className="relative h-36 w-36 shrink-0 sm:h-40 sm:w-40 md:h-44 md:w-44"
+      role="img"
+      aria-label={`CD of ${label}`}
+    >
+      {/* Shadow on the card */}
+      <div
+        className="absolute inset-[4%] translate-y-[6%] rounded-full blur-md"
+        style={{ background: "color-mix(in srgb, var(--color-coastal-deep) 45%, transparent)" }}
+        aria-hidden
+      />
+
+      {/* Spinning part: glossy black disc, fine data rings, printed label */}
+      <div ref={spinRef} className="absolute inset-0 rounded-full will-change-transform" aria-hidden>
+        <div
+          className="absolute inset-0 rounded-full"
+          style={{
+            background:
+              "repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0 1.5px, rgba(255,255,255,0.035) 1.5px 2.5px), radial-gradient(circle, #1d1b22 0%, #0d0c11 45%, #17151c 72%, #08070b 93%, #24222a 100%)",
+            boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 0 14px rgba(0,0,0,0.6)",
+          }}
+        />
+        {/* Printed label: photo with a gold rim and a small marker so the spin reads */}
+        <div
+          className="absolute inset-[22%] overflow-hidden rounded-full"
+          style={{ boxShadow: "0 0 0 2px var(--color-welcome-gold), 0 0 0 3px rgba(255,255,255,0.6)" }}
+        >
+          {image ? (
+            <Image src={image} alt="" fill sizes="120px" className="object-cover object-top" />
+          ) : (
+            <div className="h-full w-full" style={{ background: DISC_GRADIENT }} />
+          )}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle, transparent 55%, color-mix(in srgb, var(--color-motif-deep) 35%, transparent) 100%)",
+            }}
+          />
+        </div>
+        <span
+          className="absolute left-1/2 top-[13%] h-[5%] w-[1.5%] -translate-x-1/2 rounded-full"
+          style={{ background: "color-mix(in srgb, var(--color-welcome-gold) 80%, transparent)" }}
+        />
+      </div>
+
+      {/* Fixed light: rainbow diffraction + glare on the data area only (not the label) */}
+      <div
+        className="pointer-events-none absolute inset-0 rounded-full"
+        style={{
+          background:
+            "conic-gradient(from 200deg, rgba(255,0,128,0.14), rgba(255,200,0,0.16), rgba(0,255,170,0.12), rgba(0,160,255,0.16), rgba(190,0,255,0.14), rgba(255,0,128,0.14))",
+          // "screen" adds light, so the shimmer shows on black like a real disc
+          mixBlendMode: "screen",
+          WebkitMaskImage: "radial-gradient(circle, transparent 36%, #000 37%)",
+          maskImage: "radial-gradient(circle, transparent 36%, #000 37%)",
+        }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-0 rounded-full"
+        style={{
+          background:
+            "conic-gradient(from 315deg, transparent 0deg, rgba(255,255,255,0.32) 18deg, transparent 42deg, transparent 180deg, rgba(255,255,255,0.18) 198deg, transparent 222deg)",
+          mixBlendMode: "screen",
+          WebkitMaskImage: "radial-gradient(circle, transparent 36%, #000 37%)",
+          maskImage: "radial-gradient(circle, transparent 36%, #000 37%)",
+        }}
+        aria-hidden
+      />
+
+      {/* Clear plastic hub + center hole (fixed) */}
+      <div
+        className="pointer-events-none absolute inset-[40%] rounded-full"
+        style={{
+          background: "radial-gradient(circle, transparent 38%, rgba(40,38,46,0.85) 40%, rgba(20,19,24,0.7) 100%)",
+          boxShadow: "0 0 0 1px rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.12)",
+        }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-[45.5%] rounded-full"
+        style={{ background: PAPER, boxShadow: "inset 0 1px 3px rgba(40,20,60,0.45)" }}
+        aria-hidden
+      />
+    </div>
+  )
+}
+
 // The Seasons has no clean glyphs for symbols / digits — render only those
 // characters (e.g. "&", "'", "-", numbers) in Cinzel, keep letters in The Seasons.
 function SpecialCharFont({ text }: { text: string }) {
@@ -247,6 +370,8 @@ export function WeddingPlaylist() {
   const controllerRef = useRef<SpotifyEmbedController | null>(null)
   const playbackStateRef = useRef<"playing" | "paused">("paused")
   const [playerReady, setPlayerReady] = useState(false)
+  // Drives the CD speed (only known with the IFrame API player, not the plain fallback)
+  const [isPlaying, setIsPlaying] = useState(false)
   // true → render a plain <iframe> instead of the IFrame API player
   const [useFallback, setUseFallback] = useState(false)
   const { pauseMusic, resumeMusic } = useAudio()
@@ -267,9 +392,11 @@ export function WeddingPlaylist() {
     const handlePlaybackStateChange = (isPlaying: boolean) => {
       if (isPlaying && playbackStateRef.current !== "playing") {
         playbackStateRef.current = "playing"
+        setIsPlaying(true)
         pauseMusic()
       } else if (!isPlaying && playbackStateRef.current === "playing") {
         playbackStateRef.current = "paused"
+        setIsPlaying(false)
         resumeMusic()
       }
     }
@@ -321,6 +448,7 @@ export function WeddingPlaylist() {
         resumeMusic()
       }
       playbackStateRef.current = "paused"
+      setIsPlaying(false)
       controllerRef.current?.destroy()
       controllerRef.current = null
       container.replaceChildren()
@@ -379,20 +507,13 @@ export function WeddingPlaylist() {
             <div className="relative z-20 grid grid-cols-1 items-center gap-5 px-4 py-6 sm:gap-6 sm:px-7 sm:py-8 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-10 md:px-10 md:py-10">
               {/* Info — centered stack on phones / tablets, left-aligned beside the player on desktop */}
               <div className="flex flex-col items-center text-center md:items-start md:text-left">
-                <span
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full sm:h-16 sm:w-16"
-                  style={{
-                    background: DISC_GRADIENT,
-                    boxShadow: `0 0 0 4px ${PAPER}, 0 0 0 5px ${HAIRLINE}, 0 14px 28px -12px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent)`,
-                  }}
-                  aria-hidden
-                >
-                  <Disc3
-                    className={`h-7 w-7 sm:h-8 sm:w-8 ${reduceMotion ? "" : "animate-[spin_6s_linear_infinite]"}`}
-                    style={{ color: GOLD }}
-                  />
-                </span>
-                <div className="mt-3 min-w-0 max-w-full sm:mt-4">
+                <SpinningDisc
+                  playing={isPlaying}
+                  still={Boolean(reduceMotion)}
+                  image={content.discImage}
+                  label={playlistName}
+                />
+                <div className="mt-4 min-w-0 max-w-full sm:mt-5">
                   <p
                     className={`${cinzel.className} text-[0.6rem] font-semibold uppercase tracking-[0.22em] sm:text-[0.65rem]`}
                     style={{ color: ACCENT }}

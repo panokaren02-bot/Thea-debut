@@ -206,7 +206,7 @@ export function SnapShare() {
   // Plain display mode never shows the photo card
   const isPlain = siteConfig.loadingScreen?.display === "plain"
   const showMoments = content.moments.show && !isPlain && content.moments.images.length > 0
-  const [momentA, momentB, momentC] = content.moments.images
+  const momentImages = content.moments.images.slice(0, 4)
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 640)
@@ -466,11 +466,9 @@ export function SnapShare() {
           <div className="mt-6 grid grid-cols-1 items-start gap-5 sm:mt-8 sm:gap-6 md:mt-10 lg:grid-cols-2 lg:gap-8">
             <ContentCard>
               <CardTitle>{content.moments.title}</CardTitle>
-              {/* Two tall portrait frames on top (the photos are 9:16 portraits, so the frames
-                  are 3:4 and anchored near the top to keep faces in view), one wide 16:9 frame
-                  below for the landscape photo. */}
+              {/* 2 × 2 grid of portrait frames (3:4), anchored near the top to keep faces in view */}
               <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:gap-3">
-                {[momentA, momentB].filter(Boolean).map((src, i) => (
+                {momentImages.map((src, i) => (
                   <div
                     key={src}
                     className="relative aspect-[3/4] overflow-hidden rounded-xl"
@@ -485,20 +483,6 @@ export function SnapShare() {
                     />
                   </div>
                 ))}
-                {momentC ? (
-                  <div
-                    className="relative col-span-2 aspect-video overflow-hidden rounded-xl"
-                    style={{ boxShadow: `0 0 0 1px ${HAIRLINE}, 0 10px 22px -14px color-mix(in srgb, var(--color-coastal-deep) 55%, transparent)` }}
-                  >
-                    <Image
-                      src={momentC}
-                      alt={`${celebrant} moment 3`}
-                      fill
-                      sizes="(max-width: 1024px) 90vw, 45vw"
-                      className="object-cover object-center"
-                    />
-                  </div>
-                ) : null}
               </div>
               <p className={`${lora.className} ${ct.body} font-medium text-center`} style={{ color: palette.body }}>
                 {content.moments.caption}

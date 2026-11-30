@@ -281,7 +281,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, onFade
 
   return (
     <div
-      className={`loading-screen loading-screen--invitation ls-velvet ${bodoni.variable} ${montserrat.variable}${isPlain ? ' loading-screen--plain' : ''} fixed inset-0 z-50 flex flex-col overflow-hidden overscroll-none h-dvh max-h-dvh w-screen${fadeOut ? ' is-fading' : ''}${reduceMotion ? ' is-reduced-motion' : ''}`}
+      className={`loading-screen loading-screen--invitation ls-velvet ${bodoni.variable} ${montserrat.variable}${isPlain ? ' loading-screen--plain' : ''} fixed inset-0 z-50 flex flex-col overflow-hidden overscroll-none h-dvh max-h-dvh w-full${fadeOut ? ' is-fading' : ''}${reduceMotion ? ' is-reduced-motion' : ''}`}
       aria-live="polite"
       aria-busy={!fadeOut}
       aria-label="Loading invitation"
@@ -396,7 +396,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, onFade
           </h1>
           {countdownText && (
             <p className="loading-screen__std-kicker ls-reveal" style={revealDelay(250, 0)}>
-              {countdownText}
+              {fill(countdownText)}
             </p>
           )}
         </header>
@@ -476,7 +476,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, onFade
               return (
                 <div
                   key={content.dateLabels[i] ?? i}
-                  className="loading-screen__std-box relative flex-1 max-w-[28vw] sm:max-w-[140px] md:max-w-[160px] aspect-[3/4] overflow-hidden rounded-2xl"
+                  className="loading-screen__std-box relative flex-1 max-w-[30vw] sm:max-w-[170px] md:max-w-[200px] aspect-[863/1151] overflow-hidden rounded-2xl"
                   style={{ '--ls-box-delay': `${FIRST_BOX_DELAY_MS + i * STAGGER_DELAY_MS}ms` } as React.CSSProperties}
                 >
                   {photo && (
@@ -485,8 +485,8 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, onFade
                       alt=""
                       fill
                       priority={i === 0}
-                      className="loading-screen__std-box-img object-cover"
-                      sizes="(max-width: 640px) 28vw, 160px"
+                      className="loading-screen__std-box-img object-contain"
+                      sizes="(max-width: 640px) 30vw, 200px"
                     />
                   )}
                   <div className="loading-screen__std-box-overlay absolute inset-0" />

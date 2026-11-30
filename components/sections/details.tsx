@@ -1,7 +1,7 @@
 "use client"
 
 import { Section } from "@/components/section"
-import { Fragment, useState, useEffect, type ReactNode } from "react"
+import { Fragment, useState, useEffect, useRef, type ReactNode } from "react"
 import { useQrColors } from "@/hooks/use-css-color"
 import { QRCodeSVG } from "qrcode.react"
 import { useSiteConfig } from "@/hooks/use-site-config"
@@ -9,10 +9,9 @@ import type { AttireColor } from "@/content/site"
 import Image from "next/image"
 import localFont from "next/font/local"
 import { Cinzel } from "next/font/google"
-import { Shirt, Copy, Check, Navigation, Heart, MapPin } from "lucide-react"
-import { motion, useReducedMotion, type Variants } from "motion/react"
-import { PlainBubbles } from "@/components/loader/PlainBubbles"
-import "@/components/loader/loading-screen.css"
+import { Copy, Check, Navigation, Heart, MapPin } from "lucide-react"
+import { motion, useReducedMotion, useScroll, type Variants } from "motion/react"
+import { MotifBackground } from "@/components/sections/love-story-motif"
 import "@/components/sections/love-story-red.css"
 
 const cinzel = Cinzel({
@@ -32,9 +31,9 @@ const aboveTheBeyond = localFont({
   variable: "--font-above-beyond",
 })
 
-// Red velvet vibe (same as My Story + Gallery): white + gold text on the red circle
-// pattern; the venue / attire / reminder cards stay ivory paper with wine + gold ink.
-// Circle + corner colors: components/sections/love-story-red.css (.red-velvet-root)
+// Same look as My Story + Gallery: white + gold text on the purple gradient with the shared
+// motif (fixed gold sun-star pattern behind, butterflies resting on the photos above);
+// the venue / attire / reminder cards stay ivory paper with purple + gold ink.
 const GOLD_INK = "color-mix(in srgb, var(--color-welcome-gold) 78%, var(--color-motif-deep))"
 const C = {
   heading: "var(--color-motif-deep)",
@@ -48,7 +47,8 @@ const C = {
   light: "var(--color-motif-soft)",
 } as const
 
-const sectionBg = "color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep))"
+const sectionBg =
+  "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 62%, var(--color-coastal-deep)) 100%)"
 
 const textLift =
   "0 1px 2px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent), 0 2px 14px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent)"
@@ -74,41 +74,6 @@ const softPanelStyle = {
   backgroundColor: "color-mix(in srgb, var(--color-motif-blush) 22%, var(--color-motif-soft))",
 } as const
 
-
-const CORNER_DECO_CLASS =
-  "red-corner-deco block h-auto w-auto max-w-[130px] sm:max-w-[200px] md:max-w-[260px] lg:max-w-[320px] select-none"
-
-function DecoImg({ src, className }: { src: string; className: string }) {
-  if (!src) return null
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} loading="lazy" decoding="async" alt="" aria-hidden="true" className={className} />
-  )
-}
-
-function SectionIconDivider({ icon }: { icon: ReactNode }) {
-  return (
-    <div className="flex items-center justify-center gap-2 pt-1 sm:pt-2">
-      <span
-        className="h-px w-10 sm:w-16 md:w-20"
-        style={{ background: "linear-gradient(to right, transparent, var(--color-welcome-gold))" }}
-      />
-      <span
-        className="flex h-7 w-7 items-center justify-center rounded-full sm:h-8 sm:w-8"
-        style={{
-          border: "1px solid color-mix(in srgb, var(--color-welcome-gold) 60%, transparent)",
-          background: "var(--color-motif-deep)",
-        }}
-      >
-        {icon}
-      </span>
-      <span
-        className="h-px w-10 sm:w-16 md:w-20"
-        style={{ background: "linear-gradient(to left, transparent, var(--color-welcome-gold))" }}
-      />
-    </div>
-  )
-}
 
 function DetailsTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
@@ -429,6 +394,7 @@ function AttireCard({
         }}
       />
       <div
+        data-perch
         className="relative flex h-full flex-col overflow-hidden rounded-[1.5rem] sm:rounded-[2rem]"
         style={cardStyle}
       >
@@ -557,7 +523,7 @@ function EventVenueCard({
         className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem]"
         style={cardStyle}
       >
-        <div className="relative w-full h-64 sm:h-72 md:h-80 lg:h-96 xl:h-[30rem] overflow-hidden" style={{ background: "var(--color-motif-silver)" }}>
+        <div data-perch className="relative w-full h-64 sm:h-72 md:h-80 lg:h-96 xl:h-[30rem] overflow-hidden" style={{ background: "var(--color-motif-silver)" }}>
           {/* No venue photos → black velvet panel with the gold monogram */}
           {images.length === 0 && (
             <div
@@ -772,7 +738,7 @@ function EventVenueCard({
 export function Details() {
   const siteConfig = useSiteConfig()
   const content = siteConfig.eventDetails
-  const { decos, venues, labels, attire, reminders } = content
+  const { venues, labels, attire, reminders } = content
   const { ceremony, reception } = siteConfig
 
   const [copiedItems, setCopiedItems] = useState<Set<string>>(new Set())
@@ -780,6 +746,8 @@ export function Details() {
   const [receptionImageIndex, setReceptionImageIndex] = useState(0)
   const [reminderImageIndex, setReminderImageIndex] = useState(0)
   const reduceMotion = useReducedMotion()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: rootRef, offset: ["start end", "end start"] })
 
   // "combined" = one card for both events at the ceremony venue (eventDetails.venues.layout)
   const isCombined = venues.layout === "combined"
@@ -845,35 +813,17 @@ export function Details() {
 
   return (
     <div
-      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-hidden`}
+      ref={rootRef}
+      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-clip`}
       style={{ background: sectionBg }}
     >
-      {/* Red circle pattern (colors: components/sections/love-story-red.css) */}
-      <PlainBubbles />
+      <MotifBackground progress={scrollYProgress} animate={!reduceMotion} rootRef={rootRef} />
       <Section
         id="details"
         className="relative z-10 pt-14 pb-12 sm:pt-16 sm:pb-14 md:pt-20 md:pb-16 lg:pt-24 lg:pb-20 overflow-hidden"
       >
-        {/* Corner decorations */}
-        <div className="pointer-events-none absolute left-0 top-0 z-10">
-          <DecoImg src={decos.topLeft} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute right-0 top-0 z-10">
-          <DecoImg src={decos.topRight} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 left-0 z-10">
-          <DecoImg src={decos.bottomLeft} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 right-0 z-10">
-          <DecoImg src={decos.bottomRight} className={CORNER_DECO_CLASS} />
-        </div>
-
         {/* Header */}
         <div className="relative z-20 mb-6 px-6 text-center sm:mb-8 sm:px-10 md:mb-10 md:px-12">
-          <DecoImg
-            src={decos.headerOrnament}
-            className="mx-auto mb-3 block h-auto w-28 select-none sm:mb-4 sm:w-36 md:w-44"
-          />
           <p
             className={`${cinzel.className} mb-2 text-[0.6rem] font-semibold uppercase tracking-[0.34em] min-[400px]:tracking-[0.38em] sm:text-[0.65rem] sm:tracking-[0.44em]`}
             style={onBgGold}
@@ -889,10 +839,6 @@ export function Details() {
           >
             {content.description}
           </p>
-
-          <div className="mt-4 sm:mt-5">
-            <SectionIconDivider icon={<MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: "var(--color-welcome-gold)" }} aria-hidden />} />
-          </div>
         </div>
 
         {/* Venue and Event Information */}
@@ -979,9 +925,8 @@ export function Details() {
         <div className="relative z-20 mx-auto max-w-7xl px-4 sm:px-6 md:px-8">
           {attireGroups.length > 0 && (
           <div className="text-center mb-8 sm:mb-10 md:mb-12">
-            <SectionIconDivider icon={<Shirt className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: "var(--color-welcome-gold)" }} aria-hidden />} />
             <h3
-              className={`${theSeasons.className} ${ct.sectionTitle} mt-3 uppercase font-semibold leading-tight tracking-[0.12em] sm:mt-4 md:tracking-[0.15em]`}
+              className={`${theSeasons.className} ${ct.sectionTitle} uppercase font-semibold leading-tight tracking-[0.12em] sm:mt-4 md:tracking-[0.15em]`}
               style={onBg}
             >
               {attire.title}
@@ -1041,6 +986,7 @@ export function Details() {
             transition={{ duration: 0.9, ease: revealEase }}
           >
             <div
+              data-perch
               className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem]"
               style={cardStyle}
             >
@@ -1058,12 +1004,7 @@ export function Details() {
                       currentIndex={reminderImageIndex}
                       reduceMotion={reduceMotion}
                     />
-                  ) : (
-                    <DecoImg
-                      src={decos.headerOrnament}
-                      className="mx-auto mb-3 block h-auto w-20 select-none sm:w-24"
-                    />
-                  )}
+                  ) : null}
                   <h3
                     className={`${theSeasons.className} ${ct.sectionTitle} font-semibold uppercase tracking-[0.18em]`}
                     style={{ color: C.heading }}
@@ -1103,11 +1044,6 @@ export function Details() {
               </motion.div>
             </div>
           </motion.div>
-
-          <DecoImg
-            src={decos.footerVine}
-            className="relative z-20 mx-auto mt-10 block h-auto w-56 select-none opacity-90 sm:mt-12 sm:w-72 md:w-96"
-          />
         </div>
       </Section>
     </div>

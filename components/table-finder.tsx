@@ -18,8 +18,8 @@ import { Cinzel } from "next/font/google"
 import localFont from "next/font/local"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
-import { PlainBubbles } from "@/components/loader/PlainBubbles"
-import "@/components/loader/loading-screen.css"
+import { useReducedMotion, useScroll } from "motion/react"
+import { MotifBackground } from "@/components/sections/love-story-motif"
 import "@/components/sections/love-story-red.css"
 
 const cinzel = Cinzel({
@@ -39,9 +39,11 @@ const aboveTheBeyond = localFont({
   variable: "--font-above-beyond",
 })
 
-// Red velvet page (wine + red circle pattern + crimson corners). Text on the background
-// is white / gold (ON_BG*); the cards are ivory paper with wine ink and gold accents.
-const PAGE_BG = "color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep))"
+// Same look as the invitation sections: purple gradient with the shared motif (fixed gold
+// sun-star pattern behind, butterflies above resting on the cards). Text on the background
+// is white / gold (ON_BG*); the cards are ivory paper with purple ink and gold accents.
+const PAGE_BG =
+  "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 62%, var(--color-coastal-deep)) 100%)"
 const TEXT_LIFT =
   "0 1px 2px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent), 0 2px 14px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent)"
 const ON_BG = "#fff"
@@ -59,10 +61,6 @@ const CHAMPAGNE = "var(--color-motif-blush)"
 
 const goldDividerStyle = {
   background: "linear-gradient(to right, transparent, var(--color-welcome-gold), transparent)",
-} as const
-
-const goldDividerStyleLeft = {
-  background: "linear-gradient(to left, transparent, var(--color-welcome-gold), transparent)",
 } as const
 
 const cardStyle = {
@@ -85,9 +83,6 @@ const primaryButtonStyle = {
   color: "#fff",
   boxShadow: "0 10px 22px -10px color-mix(in srgb, var(--color-coastal-deep) 65%, transparent)",
 } as const
-
-const CORNER_DECO_CLASS =
-  "red-corner-deco block h-auto w-auto max-w-[120px] sm:max-w-[180px] md:max-w-[260px] lg:max-w-[320px] xl:max-w-[380px] select-none"
 
 type RsvpStatus = "pending" | "confirmed" | "declined" | "request"
 
@@ -141,6 +136,24 @@ function formatTableLabel(raw: string) {
   return toTitleCase(labeled)
 }
 
+// Display fonts (The Seasons, Goudy italic) render symbols and digits poorly —
+// set any non-letter character (' . - & , ( ) / numbers …) in Cinzel instead.
+function SpecialChars({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/([^\p{L}\s]+)/u).map((part, i) =>
+        i % 2 === 1 ? (
+          <span key={i} className={`${cinzel.className} not-italic tracking-normal`}>
+            <SpecialChars text={part} />
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}
+
 function TableLabel({
   label,
   className,
@@ -154,14 +167,14 @@ function TableLabel({
   if (!match) {
     return (
       <span className={className} style={style}>
-        {label}
+        <SpecialChars text={label} />
       </span>
     )
   }
 
   return (
     <span className={className} style={style}>
-      {match[1]}
+      <SpecialChars text={match[1]} />
       <span className={`${cinzel.className} font-bold`} style={{ fontWeight: 700 }}>
         {match[2]}
       </span>
@@ -229,7 +242,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
         const matched = tokens.some((token) =>
           token.length === 1 ? folded.startsWith(token) : folded.startsWith(token) || folded.includes(token),
         )
-        if (!matched) return <span key={index}>{part}</span>
+        if (!matched) return <span key={index}><SpecialChars text={part} /></span>
         return (
           <span key={index} className="font-semibold" style={{ color: GOLD }}>
             {part}
@@ -252,16 +265,6 @@ function rsvpCopy(status: RsvpStatus) {
     return { label: "Unable to attend", short: "Declined" }
   }
   return { label: "Awaiting RSVP", short: "Pending" }
-}
-
-function OutsideDivider() {
-  return (
-    <div className="flex items-center justify-center gap-1.5">
-      <span className="h-px w-6 sm:w-10" style={goldDividerStyle} />
-      <span className="h-0.5 w-0.5 rounded-full sm:h-1 sm:w-1" style={{ background: GOLD }} aria-hidden />
-      <span className="h-px w-6 sm:w-10" style={goldDividerStyleLeft} />
-    </div>
-  )
 }
 
 function RsvpBadge({ status, compact = false }: { status: RsvpStatus; compact?: boolean }) {
@@ -385,7 +388,6 @@ const howItWorks = [
 
 export function TableFinder() {
   const siteConfig = useSiteConfig()
-  const tfDecos = siteConfig.tableFinder.decos
   const celebrant = celebrantName(siteConfig)
 
   const [entries, setEntries] = useState<SeatEntry[]>([])
@@ -395,6 +397,9 @@ export function TableFinder() {
   const [isSearching, setIsSearching] = useState(false)
   const [selectedSeat, setSelectedSeat] = useState<SeatEntry | null>(null)
   const searchRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLElement>(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: rootRef, offset: ["start end", "end start"] })
 
   const fetchGuests = useCallback(async () => {
     setIsLoading(true)
@@ -469,34 +474,14 @@ export function TableFinder() {
 
   return (
     <main
-      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative min-h-screen overflow-x-hidden`}
+      ref={rootRef}
+      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative min-h-screen overflow-x-clip`}
       style={{ background: PAGE_BG }}
     >
-      {/* Red circle pattern (colors: components/sections/love-story-red.css) */}
-      <PlainBubbles />
-      <div className="pointer-events-none absolute left-0 top-0 z-10">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {tfDecos.topLeft ? <img src={tfDecos.topLeft} alt="" aria-hidden="true" className={CORNER_DECO_CLASS} /> : null}
-      </div>
-      <div className="pointer-events-none absolute right-0 top-0 z-10">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {tfDecos.topRight ? <img src={tfDecos.topRight} alt="" aria-hidden="true" className={CORNER_DECO_CLASS} /> : null}
-      </div>
-      <div className="pointer-events-none absolute bottom-0 left-0 z-10">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {tfDecos.bottomLeft ? <img src={tfDecos.bottomLeft} alt="" aria-hidden="true" className={CORNER_DECO_CLASS} /> : null}
-      </div>
-      <div className="pointer-events-none absolute bottom-0 right-0 z-10">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {tfDecos.bottomRight ? <img src={tfDecos.bottomRight} alt="" aria-hidden="true" className={CORNER_DECO_CLASS} /> : null}
-      </div>
+      <MotifBackground progress={scrollYProgress} animate={!reduceMotion} rootRef={rootRef} />
 
       <section className="relative z-20 mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14 md:px-8">
         <div className="mx-auto max-w-xl text-center @container/table-hero">
-          <div className="mx-auto mb-4 sm:mb-5">
-            <OutsideDivider />
-          </div>
-
           <p
             className={`${cinzel.className} ${sectionType.label} font-semibold uppercase leading-normal tracking-[0.18em] min-[400px]:tracking-[0.28em] sm:tracking-[0.36em]`}
             style={{ color: GOLD, textShadow: TEXT_LIFT }}
@@ -540,12 +525,6 @@ export function TableFinder() {
           >
             Search your name to find your table, then walk in and take your seat.
           </p>
-
-          <div className="mt-4 flex items-center justify-center gap-1.5 sm:mt-5">
-            <span className="h-px w-8 sm:w-12" style={goldDividerStyle} />
-            <Armchair className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: GOLD }} aria-hidden />
-            <span className="h-px w-8 sm:w-12" style={goldDividerStyleLeft} />
-          </div>
 
           <div ref={searchRef} className="relative z-30 mx-auto mt-6 w-full sm:mt-8">
             <label htmlFor="table-search" className="sr-only">
@@ -623,7 +602,7 @@ export function TableFinder() {
                       </div>
                       {seat.isCompanion && seat.primaryName ? (
                         <div className={`${sectionType.label} mt-0.5 truncate normal-case`} style={{ color: BODY }}>
-                          Guest of {seat.primaryName}
+                          Guest of <SpecialChars text={seat.primaryName} />
                         </div>
                       ) : null}
                     </div>
@@ -671,6 +650,7 @@ export function TableFinder() {
 
         {selectedSeat && (
           <div
+            data-perch
             className="relative mx-auto mt-5 max-w-xl overflow-hidden rounded-2xl border px-5 py-6 text-center sm:mt-7 sm:px-8 sm:py-8"
             style={cardStyle}
           >
@@ -682,11 +662,13 @@ export function TableFinder() {
             <p className={`font-goudy-italic ${sectionType.text}`} style={{ color: BODY }}>
               Hello{" "}
               <span className="font-semibold" style={{ color: NAVY }}>
-                {selectedSeat.name}
+                <SpecialChars text={selectedSeat.name} />
               </span>
-              {selectedSeat.isCompanion && selectedSeat.primaryName
-                ? `, guest of ${selectedSeat.primaryName}`
-                : ""}
+              {selectedSeat.isCompanion && selectedSeat.primaryName ? (
+                <>
+                  , guest of <SpecialChars text={selectedSeat.primaryName} />
+                </>
+              ) : null}
             </p>
 
             {selectedSeat.tableNumber ? (
@@ -758,7 +740,7 @@ export function TableFinder() {
                         className={`min-w-0 truncate font-goudy-italic ${sectionType.text}`}
                         style={{ color: NAVY }}
                       >
-                        {mate.name}
+                        <SpecialChars text={mate.name} />
                       </span>
                       <RsvpBadge status={mate.status} compact />
                     </li>
@@ -771,9 +753,6 @@ export function TableFinder() {
 
         <div className="mx-auto mt-10 max-w-6xl sm:mt-16">
           <div className="mb-5 text-center sm:mb-7">
-            <div className="mx-auto mb-3">
-              <OutsideDivider />
-            </div>
             <h2
               className={`${theSeasons.className} text-xl uppercase tracking-[0.12em] sm:text-3xl`}
               style={{ color: ON_BG, textShadow: TEXT_LIFT }}
@@ -831,6 +810,7 @@ export function TableFinder() {
                   <article
                     key={table.tableNumber}
                     id={tableAnchorId(table.tableNumber)}
+                    data-perch
                     className="rounded-2xl border p-3.5 sm:p-5"
                     style={{
                       ...cardStyle,
@@ -888,12 +868,17 @@ export function TableFinder() {
                                 }`}
                                 style={{ color: NAVY }}
                               >
-                                {seat.name}
+                                <SpecialChars text={seat.name} />
                               </p>
                               {seat.isCompanion && seat.primaryName ? (
                                 <p className={`${sectionType.label} truncate`} style={{ color: BODY }}>
-                                  Guest of {seat.primaryName}
-                                  {seat.relationship ? ` · ${seat.relationship}` : ""}
+                                  Guest of <SpecialChars text={seat.primaryName} />
+                                  {seat.relationship ? (
+                                    <>
+                                      {" · "}
+                                      <SpecialChars text={seat.relationship} />
+                                    </>
+                                  ) : null}
                                 </p>
                               ) : null}
                             </div>
@@ -927,7 +912,7 @@ export function TableFinder() {
           </p>
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
             {howItWorks.map((item) => (
-              <div key={item.title} className="rounded-xl border px-2 py-4 text-center sm:px-4 sm:py-5" style={cardStyle}>
+              <div key={item.title} data-perch className="rounded-xl border px-2 py-4 text-center sm:px-4 sm:py-5" style={cardStyle}>
                 <p
                   className={`${cinzel.className} text-[0.5rem] font-semibold uppercase tracking-[0.16em] sm:text-[0.625rem] sm:tracking-[0.22em]`}
                   style={{ color: GOLD }}
@@ -944,7 +929,7 @@ export function TableFinder() {
                   className={`${theSeasons.className} text-[0.9rem] tracking-[0.06em] sm:text-xl sm:tracking-[0.08em]`}
                   style={{ color: NAVY }}
                 >
-                  {item.title}
+                  <SpecialChars text={item.title} />
                 </h3>
                 <p
                   className={`font-goudy-italic mx-auto mt-1.5 max-w-[16rem] text-[0.65rem] leading-snug sm:mt-2 sm:text-[inherit] ${sectionType.textSnug}`}

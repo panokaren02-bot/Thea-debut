@@ -1,15 +1,14 @@
 "use client"
 
 import { celebrantName } from "@/lib/celebrant"
-import { useState, type CSSProperties, type ReactNode } from "react"
+import { useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { ChevronDown } from "lucide-react"
-import { motion, useReducedMotion, type Variants } from "motion/react"
+import { motion, useReducedMotion, useScroll, type Variants } from "motion/react"
 import { Cinzel, Lora, Playfair_Display } from "next/font/google"
 import localFont from "next/font/local"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
-import { PlainBubbles } from "@/components/loader/PlainBubbles"
-import "@/components/loader/loading-screen.css"
+import { MotifBackground } from "@/components/sections/love-story-motif"
 import "@/components/sections/love-story-red.css"
 
 const cinzel = Cinzel({
@@ -44,10 +43,9 @@ const aboveTheBeyond = localFont({
   variable: "--font-above-beyond",
 })
 
-// Red velvet vibe (same as the sections around it): white + gold text on the red
-// circle pattern; the questions sit on an ivory card with wine questions, gold accents
-// and crimson → wine number badges.
-// Circle + corner colors: components/sections/love-story-red.css (.red-velvet-root)
+// Same look as the sections around it: white + gold text on the purple gradient with the
+// shared motif (fixed gold sun-star pattern behind, butterflies above resting on the
+// questions card); the questions sit on an ivory card with purple + gold ink.
 const WINE = "var(--color-motif-deep)"
 const CRIMSON = "var(--color-motif-accent)"
 const IVORY = "var(--color-motif-soft)"
@@ -56,7 +54,8 @@ const GOLD_INK = "color-mix(in srgb, var(--color-welcome-gold) 78%, var(--color-
 const BODY = "color-mix(in srgb, var(--color-welcome-text) 85%, var(--color-motif-deep))"
 const BADGE_GRADIENT = "linear-gradient(180deg, var(--color-motif-accent) 0%, var(--color-motif-deep) 100%)"
 
-const sectionBg = "color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep))"
+const sectionBg =
+  "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 62%, var(--color-coastal-deep)) 100%)"
 
 const textLift =
   "0 1px 2px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent), 0 2px 14px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent)"
@@ -75,9 +74,6 @@ const cardStyle = {
 const dividerLineStyle = {
   background: "linear-gradient(to right, transparent, var(--color-welcome-gold), transparent)",
 } as const
-
-const CORNER_DECO_CLASS =
-  "red-corner-deco block h-auto w-auto max-w-[130px] sm:max-w-[200px] md:max-w-[260px] lg:max-w-[320px] select-none"
 
 const ct = {
   body: sectionType.textRelaxed,
@@ -102,25 +98,6 @@ const listVariants: Variants = {
 const itemVariants: Variants = {
   hidden: { opacity: 0, y: 14 },
   show: { opacity: 1, y: 0, transition: { duration: 0.55, ease } },
-}
-
-function DecoImg({ src, className }: { src: string; className: string }) {
-  if (!src) return null
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} loading="lazy" decoding="async" alt="" aria-hidden="true" className={className} />
-  )
-}
-
-// Sits directly on the red pattern: gold hairlines + diamond
-function DiamondDivider() {
-  return (
-    <div className="flex items-center justify-center gap-2" aria-hidden>
-      <span className="h-px w-10 sm:w-16" style={{ background: "linear-gradient(to right, transparent, var(--color-welcome-gold))" }} />
-      <span className="h-1.5 w-1.5 rotate-45" style={{ background: GOLD }} />
-      <span className="h-px w-10 sm:w-16" style={{ background: "linear-gradient(to left, transparent, var(--color-welcome-gold))" }} />
-    </div>
-  )
 }
 
 function FaqTitle({ title, subtitle }: { title: string; subtitle: string }) {
@@ -218,8 +195,9 @@ function FaqAnswer({ answer }: { answer: string }) {
 export function FAQ() {
   const siteConfig = useSiteConfig()
   const content = siteConfig.faq
-  const { decos } = content
   const reduceMotion = useReducedMotion()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: rootRef, offset: ["start end", "end start"] })
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   const rsvp = siteConfig.details.rsvp
@@ -242,29 +220,15 @@ export function FAQ() {
 
   return (
     <div
-      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-hidden`}
+      ref={rootRef}
+      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-clip`}
       style={{ background: sectionBg }}
     >
-      {/* Red circle pattern (colors: components/sections/love-story-red.css) */}
-      <PlainBubbles />
+      <MotifBackground progress={scrollYProgress} animate={!reduceMotion} rootRef={rootRef} />
       <section
         id="faq"
         className="relative z-10 overflow-hidden pt-14 pb-12 sm:pt-16 sm:pb-14 md:pt-20 md:pb-16 lg:pt-24 lg:pb-20"
       >
-        {/* Corner decorations (from site.ts) */}
-        <div className="pointer-events-none absolute left-0 top-0 z-10">
-          <DecoImg src={decos.topLeft} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute right-0 top-0 z-10">
-          <DecoImg src={decos.topRight} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 left-0 z-10">
-          <DecoImg src={decos.bottomLeft} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 right-0 z-10">
-          <DecoImg src={decos.bottomRight} className={CORNER_DECO_CLASS} />
-        </div>
-
         {/* Header */}
         <motion.div
           className="relative z-20 mx-auto mb-8 max-w-5xl px-3 text-center @container/faq sm:mb-10 sm:px-4 md:mb-12"
@@ -273,13 +237,8 @@ export function FAQ() {
           whileInView="show"
           viewport={{ once: true, amount: 0.3 }}
         >
-          <DecoImg
-            src={decos.headerOrnament}
-            className="mx-auto mb-3 block h-auto w-28 select-none sm:mb-4 sm:w-36 md:w-44"
-          />
-          <DiamondDivider />
           <p
-            className={`${cinzel.className} mx-auto mt-4 max-w-[20rem] px-2 text-[0.6875rem] font-semibold uppercase leading-snug tracking-[0.16em] min-[400px]:max-w-none min-[400px]:text-[0.75rem] sm:mt-5 sm:text-[0.875rem] sm:tracking-[0.22em]`}
+            className={`${cinzel.className} mx-auto max-w-[20rem] px-2 text-[0.6875rem] font-semibold uppercase leading-snug tracking-[0.16em] min-[400px]:max-w-none min-[400px]:text-[0.75rem] sm:mt-5 sm:text-[0.875rem] sm:tracking-[0.22em]`}
             style={onBgGold}
           >
             {content.eyebrow}
@@ -304,6 +263,7 @@ export function FAQ() {
         {/* Questions */}
         <div className="relative z-20 mx-auto max-w-3xl px-4 sm:px-6 md:px-8">
           <motion.div
+            data-perch
             className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem]"
             style={cardStyle}
             variants={revealVariants}
@@ -396,11 +356,6 @@ export function FAQ() {
               })}
             </motion.ul>
           </motion.div>
-
-          <DecoImg
-            src={decos.footerVine}
-            className="mx-auto mt-10 block h-auto w-56 select-none opacity-90 sm:mt-12 sm:w-72 md:w-96"
-          />
         </div>
       </section>
     </div>

@@ -76,8 +76,8 @@ export type AttireColor = string | { name: string; hex: string }
 
 // ── The celebrant ───────────────────────────────────────────────────────────
 const CELEBRANT = {
-  fullName: "Yohana", // ⚠ check — add the surname if it should appear anywhere
-  nickname: "Yohana", // used everywhere as {celebrant}
+  fullName: "Althea Marie L. Sison",
+  nickname: "Thea", // used everywhere as {celebrant}
   age: "18",
   ageWords: "Eighteen",
   title: "Debutante", // "The Debutante"
@@ -86,29 +86,29 @@ const CELEBRANT = {
 // ── Event details (from the client brief) ───────────────────────────────────
 const EVENT = {
   type: "Debut",
-  theme: "Regal Grunge Aesthetic",
-  motif: "Baroque Sun / Moon, Pearls, Red Roses",
-  colors: "Red, Black, Gold, Silver",
+  theme: "Tangled",
+  motif: "Floating lanterns, a golden sun, wildflowers", // ⚠ check
+  colors: "Pastels, Lavender & Gold",
   themeSong: { title: "Goth", artist: "Sidewalks and Skeletons" },
 }
 
 // ── Date & times ────────────────────────────────────────────────────────────
-const EVENT_DATE = "October 25, 2026" // e.g. "June 5, 2027"
+const EVENT_DATE = "December 13, 2026" // e.g. "June 5, 2027"
 const EVENT_DAY = "Sunday"
 const TIMES = {
-  guestArrival: "7:00 PM", // ingress of guests (Event Details + reminders)
-  program: "7:30 PM", // program proper — the countdown counts down to this
-  end: "1:00 AM",
+  guestArrival: "4:30 PM", // ingress of guests (Event Details + reminders) ⚠ check
+  program: "5:00 PM", // program proper — the countdown counts down to this
+  end: "10:30 PM", // ⚠ check — not in the brief
 }
 
 // ── Venue ───────────────────────────────────────────────────────────────────
 // The debut has one venue. RECEPTION_VENUE mirrors it so shared components keep working.
 const VENUE = {
-  name: "Salon de Ning, The Peninsula Manila",
-  address: "The Peninsula Manila, Corner of Ayala & Makati Avenues, Makati City", // ⚠ check
-  map: "https://maps.app.goo.gl/sNxfT67KB4fz1wui6", // ⚠ check
+  name: "Aquamarine Recreational Center",
+  address: "President Jose P. Laurel Hwy, Lipa City, Batangas",
+  map: "https://maps.app.goo.gl/LA7Y7co2YzDkaoWs8",
   // Venue photos for the Event Details card ([] shows the black-velvet monogram panel)
-  photos: ["/Details/venu (1).JPG", "/Details/venu (1).png", "/Details/venu (2).png", "/Details/venu (3).png"] as string[],
+  photos: ["/Details/recep (1).jpg", "/Details/recep (2).jpg", "/Details/recep (3).jpg"] as string[],
 }
 const CEREMONY_VENUE = VENUE
 const RECEPTION_VENUE = VENUE
@@ -152,11 +152,11 @@ const VENUE_CARDS = {
 
 // ── RSVP & contact ──────────────────────────────────────────────────────────
 const RSVP = {
-  deadline: "October 18, 2026", // ⚠ check — not in the brief
+  deadline: "December 6, 2026", // ⚠ check — not in the brief
   coordinator: "{celebrant}'s family", // {celebrant} → nickname
   phone: "to be announced",
 }
-const HASHTAGS = ["#YohanaTurns18", "#YohanaRegalEighteen"] // ⚠ check
+const HASHTAGS = ["#TheaTurns18", "#TheaTangledAtEighteen"] // ⚠ check
 
 // ── Attire guide (Event Details → Attire Guidelines) ────────────────────────
 // SHOW = which cards to display AND their order, top to bottom. Examples:
@@ -170,12 +170,14 @@ const HASHTAGS = ["#YohanaTurns18", "#YohanaRegalEighteen"] // ⚠ check
 //     label:     e.g. "Ladies", "Gentlemen" — leave "" to hide the heading (good for one inclusive blurb)
 //     details:   the dress code text ("" hides this half of the card)
 //     highlight: phrase inside details shown bold + underlined ("" for none)
-// Brief: silver or black dress code — inclusive silhouettes; short length OK
+// Brief: Tangled theme for the debutante; pastel colors for the guests
+// Guest palette (matches /public/Details/attire.png)
 const DRESS_CODE_PALETTE: AttireColor[] = [
-  { name: "Silver", hex: "#C0C0C6" },
-  { name: "Pearl Grey", hex: "#8E8E96" },
-  { name: "Charcoal", hex: "#3A3A40" },
-  { name: "Black", hex: "#111013" },
+  { name: "Soft White", hex: "#FFF8F2" },
+  { name: "Pale Yellow", hex: "#FCE8C8" },
+  { name: "Muted Pink", hex: "#EFCFCE" },
+  { name: "Sage Green", hex: "#BEC6AF" },
+  { name: "Pastel Blue", hex: "#D1D9E1" },
 ]
 
 const ATTIRE = {
@@ -187,13 +189,13 @@ const ATTIRE = {
     palette: [] as AttireColor[],
     ladies: {
       label: "Ladies",
-      details: "Formal gowns or cocktail dresses in black, silver, or deep red.",
+      details: "Formal gowns or cocktail dresses in soft pastel shades.",
       highlight: "Formal Gowns",
     },
     gentlemen: {
       label: "Gentlemen",
-      details: "Black suit or barong with black slacks.",
-      highlight: "Black Suit",
+      details: "Barong or suit with a pastel accent.",
+      highlight: "Barong or suit",
     },
   },
 
@@ -203,25 +205,25 @@ const ATTIRE = {
     palette: [] as AttireColor[],
     ladies: {
       label: "Ladies",
-      details: "Formal dresses in silver or black — short length is welcome.",
+      details: "Formal dresses in pastel colors — short length is welcome.",
       highlight: "Formal Dresses",
     },
     gentlemen: {
       label: "Gentlemen",
-      details: "Black suit, or a black long-sleeved dress shirt with tailored slacks.",
-      highlight: "Black Suit",
+      details: "Suit or long-sleeved dress shirt in a pastel tone with tailored slacks.",
+      highlight: "Suit",
     },
   },
 
   guests: {
     title: "Guests",
-    image: "/Details/guest.png", // add an illustration in /public/Details if you have one
+    image: "/Details/attire.png", // guest attire guide: gowns + suits in the palette colors
     palette: DRESS_CODE_PALETTE,
     ladies: {
       label: "",
       details:
-        "Please dress in silver or black. Gowns, dresses, suits, slacks, and separates are all welcome — pants or a dress, whatever makes you feel like yourself.\n\nShort lengths are welcome. Pearls, lace, and a soft touch of gold fit the night beautifully.",
-      highlight: "silver or black",
+        "Please dress in soft pastel colors. Formal gowns and dresses for the ladies; suits or a dress shirt with slacks for the gentlemen.\n\nChoose from soft white, pale yellow, muted pink, sage green, or pastel blue — the gentle colors of a garden in bloom.",
+      highlight: "pastel colors",
     },
     gentlemen: {
       label: "",
@@ -233,7 +235,7 @@ const ATTIRE = {
 
 // ── Website address (used for QR codes, link previews, table finder) ────────
 // NEXT_PUBLIC_SITE_URL (env) overrides this when set.
-const SITE_URL = "https://yohana-debut.weddinginvitationrsvp.com/" // ⚠ check — set the live domain
+const SITE_URL = "https://thea-debut.weddinginvitationrsvp.com/" // ⚠ check — set the live domain
 // Image shown when the link is shared (Facebook, Messenger, Viber, X, …) — 1200×630 JPG in /public
 const LINK_PREVIEW_IMAGE = "/Details/LinkPreview.png" // ⚠ check — replace with a debut preview image
 
@@ -252,13 +254,13 @@ const BRAND = {
   monogram: "/monogram/monogram.png", // baroque sun + moon "Y" (tinted per section)
   // Name lettering image (loader, envelope, proposals). "" = name in script text
   nameImage: "",
-  seal: "/monogram/seal.png", // envelope wax seal
+  seal: "/monogram/sealnew.png", // envelope wax seal
   // Theme song — drop the MP3 into /public/background_music with this exact name
   backgroundMusic: "/background_music/Sidewalks and Skeletons - GOTH (Lyrics) (1).mp3", // ⚠ check — file not added yet
 }
 
 // Celebrant photos used in "photos" mode (loader, envelope, hero, reminders,
-// snap & share, closing) — Yohana's debut shoot in /public/mobile-background.
+// snap & share, closing) — Thea's debut shoot in /public/mobile-background.
 // The /gallery page reads every file in /public/mobile-background and /public/desktop-background.
 const CELEBRANT_PHOTOS = Array.from(
   { length: 22 },
@@ -266,6 +268,15 @@ const CELEBRANT_PHOTOS = Array.from(
 )
 // Favorites picked for specific spots (index = file number − 1)
 const PHOTO = (n: number) => CELEBRANT_PHOTOS[n - 1]
+// Sliding marquee background (loader + envelope) — every photo actually in /public/mobile-background
+const MOBILE_BACKGROUND_NUMBERS = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+  23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
+]
+const MARQUEE_PHOTOS = MOBILE_BACKGROUND_NUMBERS.map((n) => `/mobile-background/debut (${n}).webp`)
+// Curated set for My Story + the Gallery section (photo 12 was removed)
+const FEATURED_PHOTO_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18]
+const FEATURED_PHOTOS = FEATURED_PHOTO_NUMBERS.map((n) => `/mobile-background/debut (${n}).webp`)
 
 // ── Decorations ─────────────────────────────────────────────────────────────
 // The botanical PNGs are tinted antique gold by --deco-filter in app/globals.css.
@@ -369,10 +380,10 @@ export const siteConfig = {
   },
   // Top hero on the main page (components/sections/hero.tsx)
   hero: {
-    srTitle: "Ars Regia: {celebrant} XVII — you're invited to {celebrant}'s debut",
-    titleMain: "Ars Regia", // big serif line
-    titleScript: "{celebrant} XVII", // script line overlapping it
-    eyebrow: "A regal night of pearls, roses & gold",
+    srTitle: "Tangled: {celebrant} XVIII — you're invited to {celebrant}'s debut",
+    titleMain: "Tangled", // big serif line
+    titleScript: "{celebrant} XVIII", // script line overlapping it
+    eyebrow: "A night of floating lanterns & wildflowers",
     countdownHeading: "Until the eighteenth chapter begins",
     countdownLabels: { days: "Days", hours: "Hours", minutes: "Minutes", seconds: "Seconds" },
   },
@@ -381,19 +392,19 @@ export const siteConfig = {
     title: "Welcome",
     script: "to my eighteenth",
     paragraphs: [
-      "Dear family and friends — eighteen years ago, my story began in your arms. Tonight, under a baroque sun and a silver moon, I step into a brand-new chapter, and there is no one I would rather have beside me than you.",
-      "Inside this invitation you will find everything for the evening: the program, the venue, the dress code, and a few gentle reminders. Come in silver or black — dressed in whatever makes you feel like yourself — and bring your warmest smile for a night of roses, pearls, and music.",
+      "Dear family and friends — eighteen years ago, my story began in your arms. Tonight, under a sky of floating lanterns, I step into a brand-new chapter, and there is no one I would rather have beside me than you.",
+      "Inside this invitation you will find everything for the evening: the program, the venue, the dress code, and a few gentle reminders. Come in soft pastels — dressed in whatever makes you feel like yourself — and bring your warmest smile for a night of lanterns, flowers, and music.",
       "Thank you for every lesson, every laugh, and every prayer that carried me here. Sharing this night with the people who shaped me is the most beautiful gift I could ask for.",
     ],
     signOff: "With all my love and gratitude,",
     signature: "{celebrant}",
   },
   // Opening "Save the Date" loading screen (components/loader/LoadingScreen.tsx).
-  // Styled like a red-velvet soirée poster: celebrant name as the big serif title,
+  // Styled like a royal-purple soirée poster: celebrant name as the big serif title,
   // pearls + gold details, a two-column "highlights" row and a three-column details row.
   loadingScreen: {
     // "photos" = sliding photo background + photo date cards
-    // "plain"  = no photos: red velvet backdrop with pearls + engraved date
+    // "plain"  = no photos: purple velvet backdrop with pearls + engraved date
     display: DISPLAY_MODE,
     // Colors used when display is "plain"
     plainTheme: {
@@ -402,30 +413,30 @@ export const siteConfig = {
       accent: "var(--color-welcome-gold)",
     },
     // Sliding background photos (display: "photos"); files live in /public
-    backgroundPhotos: CELEBRANT_PHOTOS,
+    backgroundPhotos: MARQUEE_PHOTOS,
     // Poster corners: small caps at the very top (left sits beside the monogram). "" hides one.
-    topLeft: "The Debut",
-    topRight: "Salon de Ning · The Peninsula",
+    topLeft: "The Debut · XVIII",
+    topRight: "Aquamarine · Lipa City",
     headline: "Save the Date",
     // {days} is replaced with the number of days left before the debut
-    countdownText: "{days} nights until the eighteenth",
-    countdownOneDayText: "One night until the eighteenth",
-    countdownTodayText: "Tonight, she turns eighteen",
+    countdownText: "{days} nights until the lanterns rise",
+    countdownOneDayText: "One night until the lanterns rise",
+    countdownTodayText: "Tonight, the lanterns rise for {celebrant}",
     countdownPastText: "Thank you for celebrating her eighteenth",
     coupleNameImage: BRAND.nameImage,
     // Shown in the three date cards (Month / Day / Year), left to right (display: "photos")
-    photos: [PHOTO(2), PHOTO(6), PHOTO(22), PHOTO(10)],
+    photos: ["/box/box (1).png", "/box/box (2).png", "/box/box (3).png"],
     dateLabels: ["Month", "Day", "Year"],
     // Wording around the celebrant's name (both modes; "" to hide a line)
     plainInvite: {
       ornament: DECOR.headerOrnament, // sprig on the envelope letter ("" = none)
-      lineAbove: "With love and joy, you are invited to celebrate the debut of",
+      lineAbove: "Like lanterns lighting up the sky, you are invited to celebrate the debut of",
       lineBelow: "",
     },
     // Two numbered highlights, like a poster's "01 / 02" offers ([] hides the row)
     highlights: [
-      { label: "Dress Code", text: "Silver or black — any style" },
-      { label: "The Night", text: "Pearls, roses & gold" },
+      { label: "Dress Code", text: "Soft pastels — come in bloom" },
+      { label: "The Evening", text: "An enchanted garden of lanterns" },
     ],
     // Bottom details row — {guestsTime}, {programTime}, {endTime}, {venue} are filled in
     showCeremonyDetails: true,
@@ -436,26 +447,28 @@ export const siteConfig = {
     ],
     // Used by the envelope (components/loader/Hero.tsx)
     eyebrow: "You are invited",
-    message: "A regal night of pearls, roses & gold",
+    message: "An enchanted evening of lanterns & blooms",
     // Rotates under the progress bar while the invitation loads
     statusMessages: [
-      "Draping the red velvet",
-      "Stringing the pearls",
-      "Arranging eighteen roses",
-      "Lighting the baroque sun",
+      "Weaving flowers into her braid",
+      "Gathering the garden blooms",
+      "Polishing the golden lanterns",
+      "Letting the lanterns rise",
     ],
     durationMs: 10000,
     // Invitation envelope (components/loader/Hero.tsx) — shares display + photos with loader above
-    hintText: "Tap the Seal to Open",
-    enterButtonText: "View the Invitation",
+    hintText: "Break the seal & let the lanterns rise",
+    enterButtonText: "Step Into the Evening",
     sealImage: BRAND.seal,
+    // Letter(s) on the code-drawn wax seal, used only when sealImage is "" ("" = celebrant's initial)
+    sealMonogram: "T",
     cornerDecos: { ...CORNER_DECOS },
   },
   // Letters section (components/sections/love-story.tsx + StorySection)
   // Plain mode shows each note as a card; photos mode adds the chapter image.
   loveStory: {
     title: "My Story",
-    subtitle: "eighteen years, eighteen chapters",
+    subtitle: "eighteen years in the making",
     // Word before each card's number, e.g. "Chapter 01"
     chapterLabel: "Chapter",
     closingQuote:
@@ -467,186 +480,176 @@ export const siteConfig = {
       timelineTop: DECOR.headerOrnament,
       sectionBottom: DECOR.footerVine,
     },
-    // Eighteen chapters, one for each year (PHOTO(n) = public/mobile-background/debut (n).webp)
+    // One chapter per photo — public/mobile-background/debut (n).webp (photo 12 is not used)
     chapters: [
       {
-        // 1 — year 1
-        title: "Where It All Began",
+        // 1
+        title: "Once Upon a Time",
         theme: "light" as const,
         layout: "image-left" as const,
         image: PHOTO(1),
         paragraphs: [
-          "Eighteen years ago, a little girl arrived with wide eyes and a big heart. Every story worth telling begins with love — and mine began with all of you.",
+          "Every story begins somewhere. Mine began eighteen years ago, wrapped in love and surrounded by people who believed in me before I could even say their names.",
         ],
       },
       {
-        // 2 — year 2
-        title: "Little Steps, Big Dreams",
+        // 2
+        title: "Roses for My Family",
         theme: "dark" as const,
         layout: "image-right" as const,
         image: PHOTO(2),
         paragraphs: [
-          "From wobbly first steps to my very first words, you were there to catch me when I fell and cheer me on every time I tried again.",
+          "To my family, these blooms are for you. Every good thing in me started with your patience, your sacrifices, and the way you never stopped believing in me.",
         ],
       },
       {
-        // 3 — year 3
-        title: "Bedtime Stories",
+        // 3
+        title: "Pages I Keep Close",
         theme: "light" as const,
         layout: "image-left" as const,
         image: PHOTO(3),
         paragraphs: [
-          "Lullabies, goodnight kisses, and stories read twice over — those quiet nights taught me that I was safe, cherished, and loved.",
+          "Some memories I hold like a favorite book: bedtime stories, warm kitchen talks, and lessons I didn't understand until much later. I reread them often, and they still make me smile.",
         ],
       },
       {
-        // 4 — year 4
-        title: "The Curious Years",
+        // 4
+        title: "Gathering Little Joys",
         theme: "dark" as const,
         layout: "image-right" as const,
         image: PHOTO(4),
         paragraphs: [
-          "I asked a thousand questions and chased a thousand butterflies. Thank you for answering every one with patience and a smile.",
+          "I learned early that happiness is collected in small handfuls: a shared snack, an inside joke, a sunny afternoon with nowhere to be. I've been filling my basket ever since.",
         ],
       },
       {
-        // 5 — year 5
-        title: "First Day of School",
+        // 5
+        title: "A Heart That Kept Growing",
         theme: "light" as const,
         layout: "image-left" as const,
         image: PHOTO(5),
         paragraphs: [
-          "A brand-new bag, a nervous wave goodbye, and a heart full of wonder. That first day opened the door to everything I would learn.",
+          "With every birthday, my world got a little bigger and my heart learned to make room: for new friends, new places, and new dreams.",
         ],
       },
       {
-        // 6 — year 6
-        title: "Lessons Along the Way",
+        // 6
+        title: "Learning to Twirl",
         theme: "dark" as const,
         layout: "image-right" as const,
         image: PHOTO(6),
         paragraphs: [
-          "Classrooms, projects, and late-night studying taught me that patience, hard work, and a little courage can carry you further than you imagine.",
+          "Somewhere between scraped knees and school recitals, I learned to stop worrying about falling and simply enjoy the dance.",
         ],
       },
       {
-        // 7 — year 7
-        title: "Make-Believe and Wonder",
+        // 7
+        title: "Lessons by Lantern Light",
         theme: "light" as const,
         layout: "image-left" as const,
         image: PHOTO(7),
         paragraphs: [
-          "Castles made of blankets and adventures made of daydreams — my imagination grew wings because you let me dream out loud.",
+          "School taught me more than lessons. Late-night studying, group projects, and teachers who pushed me showed me that hard work lights the way forward.",
         ],
       },
       {
-        // 8 — year 8
-        title: "Friends Who Became Family",
+        // 8
+        title: "Friends Who Feel Like Home",
         theme: "dark" as const,
         layout: "image-right" as const,
         image: PHOTO(8),
         paragraphs: [
-          "To the friends who laughed with me, cried with me, and stayed through it all — you turned ordinary days into my favorite memories.",
+          "To the friends who laughed until we cried and stayed when things got hard, you turned ordinary days into my favorite memories.",
         ],
       },
       {
-        // 9 — year 9
-        title: "Little Adventures",
+        // 9
+        title: "The Quiet Seasons",
         theme: "light" as const,
         layout: "image-left" as const,
         image: PHOTO(9),
         paragraphs: [
-          "Road trips, rainy afternoons, and spontaneous plans showed me that the best moments are the ones we share with the people we love.",
+          "Not every chapter was easy. Some days were heavy, but each one taught me that I'm stronger than I thought, and that it's okay to ask for help.",
         ],
       },
       {
-        // 10 — year 10
-        title: "Faith That Carried Me",
+        // 10
+        title: "Held by Grace",
         theme: "dark" as const,
         layout: "image-right" as const,
         image: PHOTO(10),
         paragraphs: [
-          "Through every season, God has been faithful. In every prayer whispered on my behalf, I felt His love through the people around me.",
+          "Through every season, God has been faithful. I've felt His love in answered prayers and in every person He placed beside me.",
         ],
       },
       {
-        // 11 — year 11
-        title: "Growing Pains",
+        // 11
+        title: "Reaching a Little Higher",
         theme: "light" as const,
         layout: "image-left" as const,
         image: PHOTO(11),
         paragraphs: [
-          "Not every chapter was easy. There were tears and doubts, but each one taught me that I am stronger than I once believed.",
+          "I'm learning to dream out loud and reach for things that once felt too far away. Thank you for lifting me up every time I stretched.",
         ],
       },
       {
-        // 12 — year 12
-        title: "Finding My Voice",
+        // 12
+        title: "Finding My Own Light",
         theme: "dark" as const,
         layout: "image-right" as const,
-        image: PHOTO(12),
-        paragraphs: [
-          "Little by little, I learned to speak up, to stand tall, and to share the things that make my heart come alive.",
-        ],
-      },
-      {
-        // 13 — year 13
-        title: "The Heart of Home",
-        theme: "light" as const,
-        layout: "image-left" as const,
         image: PHOTO(13),
         paragraphs: [
-          "To my family — thank you for the quiet sacrifices, the endless patience, and the love that showed me who I want to become.",
+          "Little by little, I'm discovering who I am: what I love, what I stand for, and the voice that's truly mine.",
         ],
       },
       {
-        // 14 — year 14
-        title: "Dreams in Bloom",
-        theme: "dark" as const,
-        layout: "image-right" as const,
+        // 13
+        title: "Standing Tall",
+        theme: "light" as const,
+        layout: "image-left" as const,
         image: PHOTO(14),
         paragraphs: [
-          "The dreams I once kept to myself are slowly taking shape. I cannot wait to see where they lead — and I hope you will be there to see it.",
+          "I'm still the same girl who loved stories and flowers, just a little braver now, and ready to take on whatever comes next.",
         ],
       },
       {
-        // 15 — year 15
-        title: "Strength in Every Season",
-        theme: "light" as const,
-        layout: "image-left" as const,
+        // 14
+        title: "Packed with Love",
+        theme: "dark" as const,
+        layout: "image-right" as const,
         image: PHOTO(15),
         paragraphs: [
-          "Through sunny days and stormy nights, I learned that grace grows in every season, and that kindness is always worth choosing.",
+          "Wherever life takes me, I'll carry what you've given me: your advice, your prayers, and the memories we've made together.",
         ],
       },
       {
-        // 16 — year 16
-        title: "Becoming Me",
-        theme: "dark" as const,
-        layout: "image-right" as const,
-        image: PHOTO(16),
-        paragraphs: [
-          "Growing up has meant learning to be brave, to be kind, and to be myself, even when it was not easy. I am still learning — and grateful for every lesson.",
-        ],
-      },
-      {
-        // 17 — year 17
-        title: "With a Grateful Heart",
+        // 15
+        title: "Blooming in My Own Time",
         theme: "light" as const,
         layout: "image-left" as const,
-        image: PHOTO(17),
+        image: PHOTO(16),
         paragraphs: [
-          "Every lesson, every laugh, and every prayer brought me here. I carry each of you with me as I step into what comes next.",
+          "I've learned not to rush my story. Like every flower in this garden, I'm growing at my own pace, and I'm grateful for every season.",
         ],
       },
       {
-        // 18 — year 18
-        title: "A New Chapter Tonight",
+        // 16
+        title: "With a Grateful Heart",
         theme: "dark" as const,
         layout: "image-right" as const,
+        image: PHOTO(17),
+        paragraphs: [
+          "Every hug, every lesson, and every prayer brought me here. If you're reading this, you are part of my story, and I'm so thankful you are.",
+        ],
+      },
+      {
+        // 17
+        title: "Tonight, a New Chapter",
+        theme: "light" as const,
+        layout: "image-left" as const,
         image: PHOTO(18),
         paragraphs: [
-          "Under a baroque sun and a silver moon, I step into eighteen with a full heart. Your presence is my greatest gift — come dance, raise a toast, and celebrate with me.",
+          "Tonight I turn eighteen and begin a brand-new chapter. There's no one I'd rather celebrate with than you. Come dance, raise a glass, and make this memory with me.",
           "With love and gratitude, {celebrant}",
         ],
       },
@@ -664,7 +667,7 @@ export const siteConfig = {
     buttonText: "View Full Gallery",
     buttonHref: "/gallery",
     decos: { ...SECTION_DECOS },
-    images: CELEBRANT_PHOTOS.map((image) => ({ image, text: "" })),
+    images: FEATURED_PHOTOS.map((image) => ({ image, text: "" })),
   },
   // Countdown section (components/sections/countdown.tsx)
   countdown: {
@@ -692,12 +695,12 @@ export const siteConfig = {
     attire: {
       title: "Attire Guidelines",
       description:
-        "Silver or black, in whatever silhouette feels like you — dresses, pants, suits, and separates are all welcome.",
+        "Soft pastels, in whatever silhouette feels like you — dresses, pants, suits, and separates are all welcome.",
       paletteTitle: "Dress Code Palette",
-      paletteSubtitle: "Silver or Black",
+      paletteSubtitle: "Pastel Colors",
       colorGuideTitle: "Color Guide",
       colorGuideNote:
-        "Our motif is red, black, gold, and silver. Guests, please wear silver or black — how dressy you go is entirely up to you.",
+        "Our theme is Tangled. Guests, please wear pastel colors — how dressy you go is entirely up to you.",
       // Order and visibility come from ATTIRE.show (skips blanks, typos and repeats)
       groups: ATTIRE.show
         .filter((id, i, list) => ["sponsors", "entourage", "guests"].includes(id) && list.indexOf(id) === i)
@@ -708,7 +711,7 @@ export const siteConfig = {
       title: "Gentle Reminders",
       description: "A few thoughtful notes so everyone can enjoy the night.",
       // 5 photos: the 1st sits in the center of the deck, two fan out on each side
-      images: [PHOTO(21), PHOTO(3), PHOTO(20), PHOTO(12), PHOTO(22)],
+      images: [29, 30, 31, 32, 33].map((n) => `/mobile-background/debut (${n}).webp`),
       // showPalette: shows the dress code palette after the first paragraph
       items: [
         {
@@ -716,8 +719,7 @@ export const siteConfig = {
           variant: "accent" as "accent" | "soft",
           showPalette: true,
           paragraphs: [
-            "Please wear silver or black. Dresses, gowns, suits, slacks, or separates are all welcome — pants or a dress, your choice. Short lengths are welcome.",
-            "Kindly avoid red and white; those colors are reserved for the debutante.",
+            "Please wear pastel colors. Dresses, gowns, suits, slacks, or separates are all welcome — pants or a dress, your choice. Short lengths are welcome.",
           ],
         },
         {
@@ -749,11 +751,11 @@ export const siteConfig = {
   },
   // Program flow (components/sections/wedding-timeline.tsx) — from the client brief
   weddingTimeline: {
-    kicker: "October 25 · 7:00 PM until 1:00 AM",
+    kicker: "December 13 · 4:30 PM until 10:30 PM",
     title: "Program",
     subtitle: "the night unfolds",
     description:
-      "From the first welcome to the final farewell, here is how we will spend this regal night together.",
+      "From the first welcome to the final farewell, here is how we will spend this magical night together.",
     quote: "She is clothed in strength and dignity, and she laughs without fear of the future.",
     quoteCitation: "Proverbs 31:25",
     // Optional corner decorations — leave "" to hide
@@ -774,7 +776,7 @@ export const siteConfig = {
     events: [
       {
         show: true,
-        time: "7:00 – 7:30 PM",
+        time: "4:30 – 5:00 PM",
         title: "Ingress of Guests",
         description: "",
         location: "",
@@ -783,7 +785,7 @@ export const siteConfig = {
       },
       {
         show: true,
-        time: "7:30 – 8:00 PM",
+        time: "5:00 – 5:30 PM",
         title: "Welcoming & Introduction of the Debutante",
         description: "",
         location: "",
@@ -792,7 +794,7 @@ export const siteConfig = {
       },
       {
         show: true,
-        time: "8:00 – 8:15 PM",
+        time: "5:30 – 5:45 PM",
         title: "Performance",
         description: "",
         location: "",
@@ -801,7 +803,7 @@ export const siteConfig = {
       },
       {
         show: true,
-        time: "8:15 – 8:25 PM",
+        time: "5:45 – 5:55 PM",
         title: "Pre-Debut Video",
         description: "",
         location: "",
@@ -810,7 +812,7 @@ export const siteConfig = {
       },
       {
         show: true,
-        time: "8:25 – 8:30 PM",
+        time: "5:55 – 6:00 PM",
         title: "Entrance of the Debutante",
         description: "",
         location: "",
@@ -819,7 +821,7 @@ export const siteConfig = {
       },
       {
         show: true,
-        time: "8:30 – 9:00 PM",
+        time: "6:00 – 6:30 PM",
         title: "18 Roses · 18 Cheers",
         description: "",
         location: "",
@@ -828,7 +830,7 @@ export const siteConfig = {
       },
       {
         show: true,
-        time: "9:00 – 9:10 PM",
+        time: "6:30 – 6:40 PM",
         title: "Blowing of Candle & Toast",
         description: "",
         location: "",
@@ -837,7 +839,7 @@ export const siteConfig = {
       },
       {
         show: true,
-        time: "9:10 – 10:00 PM",
+        time: "6:40 – 7:30 PM",
         title: "Food & Socializing",
         description: "",
         location: "",
@@ -846,7 +848,7 @@ export const siteConfig = {
       },
       {
         show: true,
-        time: "10:00 PM – 12 MN",
+        time: "7:30 – 9:30 PM",
         title: "After Glow",
         description: "",
         location: "",
@@ -855,7 +857,7 @@ export const siteConfig = {
       },
       {
         show: true,
-        time: "12 MN – 1:00 AM",
+        time: "9:30 – 10:30 PM",
         title: "Egress",
         description: "",
         location: "",
@@ -870,7 +872,7 @@ export const siteConfig = {
   entourage: {
     // ⚠ Shown on request while googleAPI.entourage still points to the template's
     // sheet — it lists a previous client's wedding party (Parents of the Groom/Bride,
-    // Best Man, …). Swap in Yohana's own sheet before sharing the invitation.
+    // Best Man, …). Swap in Thea's own sheet before sharing the invitation.
     show: true,
     eyebrow: "My Eighteen",
     title: "The Entourage",
@@ -927,7 +929,7 @@ export const siteConfig = {
     headerOrnament: DECOR.headerOrnament, // "" to hide
     title: "RSVP",
     script: "Will you be there",
-    intro: "Kindly confirm your attendance so a seat can be saved for you on this regal night.",
+    intro: "Kindly confirm your attendance so a seat can be saved for you on this magical night.",
     deadlineLabel: "RSVP Deadline",
     openButton: "Tap here to respond",
     search: {
@@ -1095,7 +1097,7 @@ export const siteConfig = {
     title: "Frequently Asked Questions",
     subtitle: "everything you need to know",
     description:
-      "A few gentle notes so you can simply arrive, celebrate, and enjoy this regal night with me.",
+      "Everything you need to know before the night, so all that's left is to arrive, celebrate, and make memories with me.",
     decos: { ...SECTION_DECOS },
     // In answers: {deadline}, {coordinator}, {contact}, {celebrant}, {guestsTime},
     // {programTime}, {endTime}, {venueName}, {venueAddress} are filled in, and
@@ -1104,52 +1106,57 @@ export const siteConfig = {
       {
         question: "How do I RSVP?",
         answer:
-          "Simply open the [RSVP](#guest-list) card on this invitation, search for your name, and confirm whether you can join us.\n\nKindly respond by {deadline} so we can prepare your seat.\n\nFor any questions, please reach out to {coordinator}{contact}.",
+          "Open the [RSVP](#guest-list) card on this invitation, search for your name, and let us know if you can make it.\n\nKindly reply by {deadline} so we can save your seat. Questions? Reach out to {coordinator}{contact}.",
       },
       {
-        question: "What should I wear?",
+        question: "What if my plans change?",
         answer:
-          "Please dress in silver or black — stay in the palette and wear what feels right:\n\n• Dresses, gowns, suits, slacks, or separates\n• Pants or a dress — your choice\n• Short lengths are fine; pearls, lace, or a touch of gold are lovely accents\n\nKindly avoid red and white — those colors are reserved for the debutante.",
-      },
-      {
-        question: "What time should I arrive?",
-        answer:
-          "Doors open at {guestsTime} and the program begins at {programTime}. Please arrive a little early so you can find your seat and not miss the debutante's grand entrance.",
-      },
-      {
-        question: "Where is the celebration?",
-        answer:
-          "{venueName}, {venueAddress}. You'll find the map, directions, and a QR code in [Event Details](#details).",
+          "Just let us know as soon as you can — even after you've replied — so your seat can be offered to someone else.",
       },
       {
         question: "May I bring a plus one?",
         answer:
-          "Seating is limited and the celebration is by invitation only. Kindly RSVP only for the number of seats reserved under your name.",
+          "The celebration is by invitation only and seating is limited. Kindly RSVP only for the seats reserved under your name.",
       },
       {
-        question: "What if I can no longer attend?",
+        question: "What should I wear?",
         answer:
-          "Please let us know as soon as you can, so your seat can be offered to another guest.",
+          "Soft pastels from our palette — see the [Attire Guide](#details) for photos:\n\n• Soft white, pale yellow, muted pink, sage green, or pastel blue\n• Ladies: formal gowns or dresses\n• Gentlemen: a suit, or a dress shirt with slacks",
+      },
+      {
+        question: "What time should I arrive?",
+        answer:
+          "Doors open at {guestsTime} and the program starts at {programTime}. Please come a little early so you can settle in and catch the grand entrance.",
+      },
+      {
+        question: "Where is the celebration?",
+        answer:
+          "{venueName}, {venueAddress}. The map, directions, and a QR code are in [Event Details](#details).",
       },
       {
         question: "Is parking available?",
         answer:
-          "Yes — The Peninsula Manila offers parking for guests. Please allow a few extra minutes to park and make your way to the venue.",
+          "Yes — Aquamarine Recreational Center has parking for guests. Allow a few extra minutes to park and walk in.",
+      },
+      {
+        question: "How long will the celebration last?",
+        answer:
+          "The program starts at {programTime}, followed by dinner, the traditions, and dancing. The night winds down at {endTime}.",
       },
       {
         question: "May I take photos and videos?",
         answer:
-          "Of course! We'd love to see the night through your eyes — share them using the hashtags in [Snap & Share](#snap-share).\n\nDuring the grand entrance, the 18 Roses, and the candle blowing, kindly give way to the official photographers.",
-      },
-      {
-        question: "How long is the celebration?",
-        answer:
-          "The program begins at {programTime}, followed by an after glow. The night comes to a close at {endTime}.",
+          "Please do! Share them with the hashtags in [Snap & Share](#snap-share) — I'd love to see the night through your eyes.\n\nDuring the grand entrance, the 18 Roses, and the candle lighting, kindly stay seated and leave the aisle to the official photographers.",
       },
       {
         question: "I have dietary restrictions or allergies.",
         answer:
-          "Please mention them when you RSVP, or let {coordinator} know, so the kitchen can prepare something just for you.",
+          "Mention them when you RSVP, or let {coordinator} know, so we can make sure there's something special for you.",
+      },
+      {
+        question: "Do you have a gift preference?",
+        answer:
+          "Your presence is the best gift. If you'd still like to give something, the [Gift Guide](#registry) has a few ideas.",
       },
     ],
   },
@@ -1167,7 +1174,7 @@ export const siteConfig = {
     signature: "", // "" falls back to the celebrant's nickname
     // Colors — any CSS color or a palette token from app/globals.css (e.g. "var(--color-motif-accent)")
     colors: {
-      title: "var(--color-motif-deep)",                                       // account names / numbers: wine
+      title: "var(--color-motif-deep)",                                       // account names / numbers: royal purple
       script: "color-mix(in srgb, var(--color-welcome-gold) 78%, var(--color-motif-deep))", // drop cap, signature: gold
       eyebrow: "color-mix(in srgb, var(--color-welcome-gold) 78%, var(--color-motif-deep))", // small caps labels, heart
       body: "color-mix(in srgb, var(--color-welcome-text) 85%, var(--color-motif-deep))",  // paragraphs: warm ink
@@ -1175,7 +1182,7 @@ export const siteConfig = {
       card: "var(--color-motif-soft)",                                        // letter card (top)
       cardEdge: "var(--color-motif-cream)",                                   // letter card (bottom of the paper gradient)
       accountCard: "color-mix(in srgb, var(--color-motif-blush) 22%, var(--color-motif-soft))", // e-gift account cards
-      button: "var(--color-motif-accent)",                                    // tab shadow tint (seal + selected tab use a crimson → wine gradient)
+      button: "var(--color-motif-accent)",                                    // tab shadow tint (seal + selected tab use an orchid → royal purple gradient)
       line: "color-mix(in srgb, var(--color-welcome-gold) 45%, transparent)", // card edge + seal ring
       glow: "color-mix(in srgb, var(--color-welcome-gold) 22%, transparent)", // tab track / letter badge
       background: "transparent",                                              // section has no background
@@ -1222,12 +1229,14 @@ export const siteConfig = {
   //   flowerGirl → kept from the template (unused)
   // A list ([...]) shows one paragraph per line; "" or [] hides that part.
   proposal: {
-    decos: { ...CORNER_DECOS },
+    decos: { topLeft: "", topRight: "", bottomLeft: "", bottomRight: "" }, // corners off
+    // Image at the top center of the invitation card ("" to hide)
+    topImage: "/Details/attire.png",
     coupleNameImage: BRAND.nameImage, // name lettering at the top of the card; "" shows the name as text
-    coupleImage: "/Details/debutant.png", // illustration above the question
-    ornament: DECOR.headerOrnament, // small sprig at the top of the card; "" to hide
-    // Eucalyptus sprigs on either side of the couple name; "" to hide one
-    nameDecos: { left: DECOR.sideLeft, right: DECOR.sideRight },
+    coupleImage: "", // illustration above the question ("" to hide)
+    ornament: "", // small sprig at the top of the card ("" to hide)
+    // Sprigs on either side of the name ("" to hide)
+    nameDecos: { left: "", right: "" },
     showDate: true, // big date under the couple name (Month / Day / Day-number / Time / Year)
     // Use "Maid of Honor" for unmarried, "Matron of Honor" for married
     honorAttendant: "Matron of Honor" as "Matron of Honor" | "Maid of Honor",
@@ -1240,7 +1249,8 @@ export const siteConfig = {
       saveTheDate: "Save the Date",
       roleOffered: "Role offered",
       preparedFor: "Prepared for",
-      askQuestion: "Will you be our",
+      // "my" is added automatically for roles that don't start with "One of" / "My"
+      askQuestion: "Will you be",
       registeredName: "Registered name",
       returnButton: "Return to the Invitation",
       saving: "Saving...",
@@ -1251,12 +1261,12 @@ export const siteConfig = {
       // Shown when the invite link has no name and the guest says yes
       nameForm: {
         title: "You Said Yes",
-        script: "we're so happy",
+        script: "I'm so happy",
         subheader: "One quick detail",
-        body: "I couldn't be happier to have you by my side! Please confirm the name you'd like on the invitation and guest lists.",
+        body: "Thank you for saying yes! Please type your name the way you'd like it to appear in the program and entourage list.",
         label: "Your Preferred Name",
-        placeholder: "e.g. Aunt Maria Clara / Mr. James Bond",
-        required: "Please type your preferred name so we can add it to our invitation.",
+        placeholder: "e.g. Tita Maria Santos",
+        required: "Please type your name so I can add you to the program.",
         submit: "Submit Response",
         cancel: "Cancel",
       },
@@ -1264,170 +1274,125 @@ export const siteConfig = {
     copy: {
       party: {
         greeting: "Dear",
-        intro: [
-          "I have some exciting news that I would love to share with you.",
-          "I am turning eighteen, and I am celebrating my debut at Salon de Ning, The Peninsula Manila.",
-        ],
-        body: [
-          "This isn't just an invitation. This is a personal ask, especially meant for you.",
-          "As I imagine the night I step into a new chapter of my life, I keep thinking of the people who shaped my first eighteen years.",
-          "You are someone I would truly love to have there — not just as a guest, but as part of the moments I will remember for the rest of my life.",
-        ],
-        askLead: "So, with all my heart, I would like to ask you",
-        askNote:
-          "It only takes a little of your time on the night — and it would mean the world to me to have you be part of my debut.",
+        intro: ["I'm turning eighteen, and I'd love for you to be part of my debut."],
+        body: [] as string[],
+        askLead: "",
+        askNote: "It would mean the world to me.",
         yesButton: "Yes, I'd Love To!",
-        noButton: "No, With Love & Warm Wishes",
+        noButton: "I Can't, But With Love",
         signOff: "With love,",
         yes: {
           title: "You Said Yes",
           script: "thank you",
-          subheader: "I couldn't be happier",
+          subheader: "You just made my day",
           roleLine: "As {role}",
-          body: [
-            "Thank you for saying yes! I can't wait to celebrate, laugh, and make memories with you on my eighteenth. Having you be part of the program will make the night even more special.",
-          ],
+          body: ["I can't wait to celebrate with you on my eighteenth!"],
           signOff: "With love,",
         },
         no: {
           title: "Thank You",
-          script: "for responding",
+          script: "for letting me know",
           subheader: "I completely understand",
-          body: [
-            "Thank you for taking the time to consider it. There are absolutely no hard feelings — I'm grateful to have you in my life, and I hope to celebrate with you in any way you can.",
-          ],
+          body: ["No hard feelings at all — I hope to celebrate with you in whatever way you can."],
         },
         sent: {
           title: "Response Sent",
-          script: "successfully",
+          script: "thank you",
           subheader: "Your message has reached me",
-          body: [
-            "Your love and warmest wishes mean the world to me. Thank you!",
-          ],
-          signOff: "With love and warmest wishes,",
+          body: ["Your love and warm wishes mean the world to me."],
+          signOff: "With love and gratitude,",
         },
       },
       sponsor: {
         greeting: "Dear",
-        intro: [
-          "We have some wonderful news that we would love to share with you.",
-          "I am turning eighteen and will be celebrating my debut — a brand-new chapter of my life.",
-        ],
-        body: [
-          "This is not a general invitation. This is a personal ask, especially meant for you.",
-          "As we prepare for our wedding, we find ourselves thinking about the people we would be grateful to have by our side on one of the most meaningful days of our lives.",
-          "For us, having a {role} is more than simply being part of the wedding ceremony. It means having someone we respect, someone whose experiences we can learn from, and someone whose wisdom and blessings we would be grateful to have as we build our life together.",
-        ],
-        askLead: "With great respect and sincerity, we would like to ask you a very special question:",
-        askNote: "Having you share this moment with us would truly make our wedding more meaningful.",
+        intro: ["I'm turning eighteen, and I'd be honored to have your guidance and blessing at my debut."],
+        body: [] as string[],
+        askLead: "",
+        askNote: "It would make my debut even more meaningful.",
         yesButton: "Yes, I'd Be Honored 🤍",
-        noButton: "No, With Love & Warm Wishes",
+        noButton: "I Can't, But With Love",
         signOff: "With love and respect,",
         yes: {
           title: "You Said Yes",
           script: "thank you",
-          subheader: "Thank you for saying yes!",
-          roleLine: "Our {role}",
-          body: [
-            "We are truly happy and honored to have you accept this special role in our wedding. Your support means a lot to us, and we look forward to celebrating this beautiful day with you and creating a memory we can cherish for years to come. Thank you for being part of this special moment.",
-          ],
-          signOff: "With love and heartfelt gratitude,",
+          subheader: "I'm truly honored",
+          roleLine: "My {role}",
+          body: ["Thank you for being part of my story. See you on my eighteenth!"],
+          signOff: "With love and gratitude,",
         },
         no: {
           title: "Thank You",
-          script: "for responding",
-          subheader: "We completely understand and respect your decision",
-          body: [
-            "Thank you for taking the time to read our letter and consider our request. We sincerely appreciate your kindness and the thought you have given to our invitation. There are no hard feelings at all. We are simply grateful to have shared this moment with you and to have you celebrate our happiness in your own way.",
-          ],
+          script: "for letting me know",
+          subheader: "I completely understand",
+          body: ["No hard feelings at all — I'm grateful to have you in my life."],
         },
         sent: {
           title: "Response Sent",
-          script: "successfully",
-          subheader: "Your message has reached us",
-          body: [
-            "We are simply grateful to have shared this moment with you. Your love and warmest wishes mean the world to us.",
-          ],
-          signOff: "With love and warmest wishes,",
+          script: "thank you",
+          subheader: "Your message has reached me",
+          body: ["Your love and warm wishes mean the world to me."],
+          signOff: "With love and warm wishes,",
         },
       },
       bearer: {
         greeting: "Hi",
-        intro: [
-          "We have a very special day coming up, and we would love for you to be part of it! 🤍",
-          "{celebrant} is turning eighteen!",
-        ],
-        body: [
-          "Our wedding day is a very important moment for us, and we would love to have you take part in making it even more special.",
-        ],
-        askLead: "So we have a very important question for you:",
-        askNote: "We would be so happy to have you walk down the aisle and carry this special part of our wedding ceremony.",
+        intro: ["I'm turning eighteen, and I have a special job just for you! 🤍"],
+        body: [] as string[],
+        askLead: "",
+        askNote: "",
         yesButton: "Yes, I'd Love To! 🤍",
         noButton: "Maybe Next Time 🤍",
         signOff: "With lots of love,",
         yes: {
           title: "Yay!",
           script: "you said yes!",
-          subheader: "We are so excited to have you on our team!",
-          roleLine: "Our {role}",
-          body: [
-            "We are so excited to have you as our {role}! We can't wait to see you walk down the aisle and be part of our special day. Your little role will be a very special part of our wedding, and we hope you have lots of fun celebrating with us! See you on our big day! 🤍",
-          ],
+          subheader: "I'm so excited to have you!",
+          roleLine: "My {role}",
+          body: ["See you at my debut — have lots of fun! 🤍"],
           signOff: "With lots of love,",
         },
         no: {
           title: "That's Okay!",
-          script: "we understand",
-          subheader: "We completely understand 😊",
-          body: [
-            "Thank you for considering being our {role}. We hope you know that you are special to us, and we'll be happy to have you celebrate our wedding with us in any way.",
-          ],
+          script: "I understand",
+          subheader: "No worries at all 😊",
+          body: ["You're still very special to me!"],
         },
         sent: {
           title: "Response Sent",
-          script: "successfully",
-          subheader: "Thank you for letting us know",
-          body: ["We hope you know how special you are to us, and we look forward to celebrating with you."],
+          script: "thank you",
+          subheader: "Thank you for letting me know",
+          body: ["I can't wait to celebrate with you."],
           signOff: "With lots of love,",
         },
       },
       flowerGirl: {
         greeting: "Hi",
-        intro: [
-          "We have a very special day coming up, and we would love for you to be part of it! 🤍",
-          "{celebrant} is turning eighteen!",
-        ],
-        body: [
-          "Our wedding day wouldn't be complete without some extra sweetness, smiles, and a little bit of magic.",
-        ],
-        askLead: "And we have a very special role we would love for you to have.",
-        askNote: "We would love to have you walk down the aisle and help make our wedding day even more beautiful and memorable.",
+        intro: ["I'm turning eighteen, and I have a very special role just for you! 🌸"],
+        body: [] as string[],
+        askLead: "",
+        askNote: "",
         yesButton: "Yes, I'd Love To! 🌸",
         noButton: "Maybe Next Time 🤍",
         signOff: "With lots of love,",
         yes: {
           title: "Yay!",
           script: "you said yes!",
-          subheader: "We are so happy to have you as our Flower Girl!",
-          roleLine: "Our {role}",
-          body: [
-            "We can't wait to see you walk down the aisle and be part of our special day. We hope you have lots of fun, smile big, and enjoy every moment! We can't wait to see you on our big day! 🤍",
-          ],
+          subheader: "I'm so happy to have you!",
+          roleLine: "My {role}",
+          body: ["See you at my debut — smile big and have fun! 🤍"],
           signOff: "With lots of love,",
         },
         no: {
           title: "That's Okay!",
-          script: "we understand",
-          subheader: "We completely understand 😊",
-          body: [
-            "Thank you for taking the time to consider being our Flower Girl. Whether you're able to be part of our wedding or not, we hope you know how special you are to us. We'll still be very happy to celebrate our special day with you!",
-          ],
+          script: "I understand",
+          subheader: "No worries at all 😊",
+          body: ["You're still very special to me!"],
         },
         sent: {
           title: "Response Sent",
-          script: "successfully",
-          subheader: "Thank you for letting us know",
-          body: ["We hope you know how special you are to us, and we look forward to celebrating with you."],
+          script: "thank you",
+          subheader: "Thank you for letting me know",
+          body: ["I can't wait to celebrate with you."],
           signOff: "With lots of love,",
         },
       },
@@ -1490,24 +1455,24 @@ export const siteConfig = {
     theme: EVENT.theme,
     sponsors: {
       title: "Family",
-      ninang: { label: "Ladies", description: "Formal gown in black, silver, or deep red.", image: "", palette: ["#111013", "#C0C0C6", "#7A0F1A"] },
-      ninong: { label: "Gentlemen", description: "Black suit or barong with black slacks.", image: "", palette: ["#111013", "#3A3A40"] },
+      ninang: { label: "Ladies", description: "Formal gown in a soft pastel shade.", image: "", palette: ["#F6C9D0", "#D9C8EE", "#C6DDF2"] },
+      ninong: { label: "Gentlemen", description: "Barong or suit with a pastel accent.", image: "", palette: ["#C6DDF2", "#C9E8D6"] },
     },
     entourage: {
       title: "Entourage",
-      bridesmaid: { label: "18 Candles", description: "Formal dress in silver or black.", image: "", palette: ["#C0C0C6", "#111013"] },
-      groomsmen: { label: "18 Roses", description: "Black suit with a red rose boutonniere.", image: "", palette: ["#111013", "#7A0F1A"] },
+      bridesmaid: { label: "18 Candles", description: "Formal dress in pastel colors.", image: "", palette: ["#F6C9D0", "#D9C8EE"] },
+      groomsmen: { label: "18 Roses", description: "Suit or barong with a pastel accent.", image: "", palette: ["#C6DDF2", "#F8E8A8"] },
     },
     guests: {
       title: "Guests",
       label: "Guests",
-      description: "Silver or black — any style; short lengths welcome.",
+      description: "Pastel colors — any style; short lengths welcome.",
       image: "",
-      palette: ["#C0C0C6", "#8E8E96", "#3A3A40", "#111013"],
+      palette: ["#F6C9D0", "#D9C8EE", "#C6DDF2", "#C9E8D6", "#F8E8A8", "#F9D3BC"],
     },
-    paletteNote: `Our theme is ${EVENT.theme}: ${EVENT.colors}. Guests: silver or black dress code (short length welcome).`,
-    closing: "Thank you for helping bring this regal night to life. I can't wait to celebrate with you!",
-    note: "Kindly dress in silver or black.",
+    paletteNote: `Our theme is ${EVENT.theme}: ${EVENT.colors}. Guests: pastel colors (short length welcome).`,
+    closing: "Thank you for helping bring this magical night to life. I can't wait to celebrate with you!",
+    note: "Kindly dress in pastel colors.",
   },
   narratives: {
     ourStory: "",
@@ -1515,26 +1480,28 @@ export const siteConfig = {
     bride: "",
   },
   colors: {
-    primary: "#7A0F1A",
-    secondary: "#C9A24A",
+    primary: "#5A2387",
+    secondary: "#D2A850",
   },
   // Theme song (components/sections/wedding-playlist.tsx). {celebrant} → nickname.
   playlist: {
     eyebrow: "Now Playing",
-    title: "The Sound of the Night",
-    script: "my eighteenth, in a song",
-    subtitle: "Every celebration has a soundtrack — this is the one that sets the mood for mine.",
+    title: "My Theme Song",
+    script: "the soundtrack to eighteen",
+    subtitle: "Every story has a song. This is the one I chose to carry me into eighteen — press play and let it set the mood.",
     // Shown on the player card: small label (artist), big title (song), then the note
     cardEyebrow: `Theme song · ${EVENT.themeSong.artist}`,
     playlistName: EVENT.themeSong.title,
     cardNote:
-      "Moody, dreamy, and a little mysterious — the song I chose to open my eighteenth. Press play and step into the night with me.",
-    buttonText: "Listen on Spotify",
+      "Dreamy, a little dark, and impossible to forget — just like the night I've been dreaming of. Play it on your way to the party and you'll arrive already in the mood.",
+    buttonText: "Play on Spotify",
+    // Photo printed on the spinning CD label
+    discImage: PHOTO(2),
     // Leave any path "" to hide that decoration
     decos: { ...CORNER_DECOS, headerOrnament: DECOR.headerOrnament },
     // ⚠ check — Spotify link for "Goth" by Sidewalks and Skeletons (track, playlist or album links all work)
-    embedUrl: "https://open.spotify.com/embed/playlist/3QI5wOhXQo8PzDGo33eioz?utm_source=generator&si=6e7cdd630f664aed",
-    spotifyUrl: "https://open.spotify.com/playlist/3QI5wOhXQo8PzDGo33eioz",
+    embedUrl: "https://open.spotify.com/embed/playlist/5jpPj8DOVgyjOj5pLEQ9Ru?utm_source=generator&si=4b8ed92ba5d64ebb",
+    spotifyUrl: "https://open.spotify.com/playlist/5jpPj8DOVgyjOj5pLEQ9Ru",
   },
   // Closing "See you there!" section (components/sections/see-you-there.tsx).
   //   photos mode (loadingScreen.display "photos") → full-screen celebrant photo
@@ -1543,18 +1510,21 @@ export const siteConfig = {
   seeYouThere: {
     titleLine1: "See you",
     titleLine2: "there!",
+    // Shown with the title in both modes ("" hides a line); {celebrant} → nickname
+    eyebrow: `${EVENT_DAY} · ${EVENT_DATE}`,
+    script: "save me a dance",
+    message:
+      "The lights are set, the music is ready, and there's a seat with your name on it. I can't wait to celebrate my eighteenth with you.",
+    signature: "with love, {celebrant}",
     // Photos mode — full-screen background that slowly crossfades between the photos.
-    // Phones (portrait) use "mobile", tablets / desktops (landscape) use "desktop".
+    // Phones (portrait) use "mobile", tablets / desktops (landscape crop) use "desktop".
     photos: {
-      mobile: ["/mobile-background/debut (2).webp", "/mobile-background/debut (11).webp"],
-      desktop: ["/desktop-background/debut (14).webp", "/desktop-background/debut (13).webp"],
+      mobile: [PHOTO(18), PHOTO(2)],
+      desktop: [PHOTO(1), PHOTO(6)],
     },
-    photoAlt: "{celebrant}",
+    photoAlt: "{celebrant} in her debut gown",
     // Plain mode
     plain: {
-      eyebrow: "Until the night of October 25",
-      script: "with love, {celebrant}",
-      message: "I can't wait to celebrate my eighteenth with you.",
       decos: { ...CORNER_DECOS, footerVine: DECOR.footerVine },
     },
   },
@@ -1564,7 +1534,7 @@ export const siteConfig = {
     showMonogram: true, // celebrant.monogram, tinted to the motif
     // Small line under the name, e.g. "turns eighteen" ("" to hide)
     nameLine: `turns ${CELEBRANT.ageWords.toLowerCase()}`,
-    dateLabel: "Debut Date",
+    dateLabel: "Save the Date",
     // Program & end of night at a glance (times and places come from ceremony / reception)
     summary: {
       show: true,
@@ -1574,23 +1544,23 @@ export const siteConfig = {
     noteTitle: "A Note From Me",
     // Typed out one after another
     quotes: [
-      '"She is clothed in strength and dignity, and she laughs without fear of the future." – Proverbs 31:25',
-      "Welcome to my debut website! Eighteen years of love, lessons, and grace — and I'm so grateful to share this night with you.",
-      "Thank you for your love, prayers, and support. See you under the baroque sun and the silver moon!",
+      "She is clothed in strength and dignity, and she laughs without fear of the future. — Proverbs 31:25",
+      "Eighteen years of love, lessons, and grace led me here, and I'm so grateful to share this night with you.",
+      "Thank you for every prayer, every hug, and every bit of love along the way. See you on the thirteenth!",
     ],
     rsvp: {
       show: true,
-      title: "RSVP Deadline",
-      label: "Please respond by",
-      note: "Please confirm your attendance by this date.",
-      button: "Tap here to respond",
+      title: "RSVP",
+      label: "Kindly reply by",
+      note: "So we can save a seat just for you.",
+      button: "RSVP Now",
       href: "#guest-list",
     },
     // Social links — replace each href with your own profile link.
     //   show: false hides one; platforms: facebook | instagram | tiktok | youtube | twitter | threads | messenger | email
     //   email: use "mailto:you@example.com"; messenger: use "https://m.me/yourpage"
     followTitle: "Follow Along",
-    followNote: "Share your photos and tag me — I'd love to see the night through your eyes.",
+    followNote: `Tag your photos with ${HASHTAGS[0]} so I can find every one.`,
     socials: [
       { show: true, platform: "facebook", href: "https://www.facebook.com" },
       { show: true, platform: "instagram", href: "https://www.instagram.com/" },
@@ -1608,14 +1578,16 @@ export const siteConfig = {
     quickLinksTitle: "Quick Links",
     links: [
       { label: "Home", href: "#home" },
+      { label: "My Story", href: "#love-story" },
       { label: "Event Details", href: "#details" },
-      { label: "RSVP", href: "#guest-list" },
       { label: "Program", href: "#wedding-timeline" },
+      { label: "RSVP", href: "#guest-list" },
+      { label: "Gallery", href: "#gallery" },
       { label: "Messages", href: "#messages" },
       { label: "FAQ", href: "#faq" },
     ],
-    copyright: "© {year} {celebrant}'s Debut — crafted with love, prayers, and gratitude.",
-    tagline: "This celebration site was made to share the joy of my eighteenth with you.",
+    copyright: "© {year} {celebrant}'s Debut · Made with love and gratitude.",
+    tagline: "Thank you for being part of my story.",
     credit: {
       show: true,
       developedBy: "Developed by",
@@ -1635,26 +1607,26 @@ export const siteConfig = {
       "https://drive.google.com/drive/folders/1gtJslPNpyWQUtmd9wBvunbTxdYrO1kzT?usp=sharing",
     albumQR: "/QR/AlbumQR.png",
     hashtag: HASHTAGS,
-    instructions: "Please scan this QR code and upload the photos and videos you took during the debut. I'd love to see the night through your eyes!",
+    instructions: "After the party, scan this code or tap Upload Photos to add your pictures and videos to our shared album. I'd love to see the night through your eyes!",
     title: "Snap and Share",
-    subtitle: "Share your memories",
+    subtitle: "capture the magic",
     description:
-      "Help capture the little moments of {celebrant}'s eighteenth — every smile, dance, and candid laugh. Your photos and clips complete the story of the night.",
+      "Every smile, every dance, every candid laugh — you'll catch moments I'll miss. Snap them, share them, and help me remember my eighteenth exactly as it felt.",
     // "Favorite Moments" photo card — always hidden when loadingScreen.display is "plain"
     moments: {
       show: true,
       title: "Favorite Moments",
-      caption: "Share your snapshots to be featured in the keepsake gallery.",
-      // 3 photos: two portrait photos on top (3:4 frames), one landscape photo below (16:9)
-      images: ["/mobile-background/debut (20).webp", "/mobile-background/debut (2).webp", "/desktop-background/debut (16).webp"],
+      caption: "A few favorites from my debut shoot. Share yours from the night — they might just end up in the keepsake gallery.",
+      // 4 gallery photos in a 2 × 2 grid of portrait (3:4) frames
+      images: [PHOTO(3), PHOTO(7), PHOTO(10), PHOTO(15)],
     },
     website: {
       show: true,
-      title: "Share the Debut Website",
+      title: "Share the Invitation",
       description:
-        "Spread the word about {celebrant}'s celebration. Share this QR code so friends and family can find every detail.",
+        "Know someone who'll be celebrating with us? Share this QR code so they can find every detail in one place.",
       downloadButton: "Download QR",
-      note: "Scan with any camera app to open the full invitation and schedule.",
+      note: "Scan with any phone camera to open the invitation.",
     },
     hashtags: {
       show: true,
@@ -1667,14 +1639,14 @@ export const siteConfig = {
     social: {
       show: true,
       title: "Share on Social Media",
-      description: "Help spread the word about {celebrant}'s debut across your favorite platforms.",
+      description: "Post your photos and tag them with the hashtags above so I can find every single one.",
       // Remove any you don't want: "instagram" | "facebook" | "tiktok" | "twitter"
       platforms: ["instagram", "facebook", "tiktok", "twitter"] as ("instagram" | "facebook" | "tiktok" | "twitter")[],
-      shareText: "Celebrate {celebrant}'s debut! Explore the details and share your special memories:",
+      shareText: "Celebrating {celebrant}'s eighteenth! See the invitation and share your favorite moments:",
     },
     // Shown only when googleDriveLink is set
     upload: {
-      badge: "Upload Your Photos & Videos",
+      badge: "Upload Your Photos and Videos",
       scanNote: "Scan with your camera app",
       copyLink: "Copy Link",
       copied: "Copied!",
@@ -1682,8 +1654,8 @@ export const siteConfig = {
       uploadButton: "Upload Photos",
     },
     closing:
-      "Thank you for helping make {celebrant}'s eighteenth unforgettable. Your photos and messages become memories she will treasure for a lifetime.",
-    closingTag: "Thank you for sharing the joy",
+      "Thank you for helping me capture my eighteenth. Every photo you share becomes a memory I'll keep for a lifetime.",
+    closingTag: "With love and gratitude",
   },
   // Accommodation (components/sections/accommodation.tsx — not on the main page)
   accommodation: {

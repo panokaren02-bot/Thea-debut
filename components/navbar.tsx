@@ -139,8 +139,8 @@ export function Navbar() {
                 fill
                 sizes="(max-width: 768px) 51px, 67px"
                 priority
-                // Monogram artwork as-is (original colors, no tint)
-                className="object-contain object-center p-0 group-hover:scale-105 group-active:scale-100 transition-transform duration-500 drop-shadow-[0_2px_6px_color-mix(in_srgb,var(--color-welcome-navy)_35%,transparent)]"
+                // Monogram tinted solid white (brightness-0 → black, invert → white)
+                className="object-contain object-center p-0 brightness-0 invert group-hover:scale-105 group-active:scale-100 transition-transform duration-500 drop-shadow-[0_2px_6px_color-mix(in_srgb,var(--color-welcome-navy)_35%,transparent)]"
               />
             </div>
             <div className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[color-mix(in_srgb,var(--color-motif-soft)_18%,transparent)] blur-md -z-10" />

@@ -13,7 +13,8 @@ export { LOADING_BG_PHOTOS };
 
 export const MOBILE_BG_PHOTOS = MOBILE_BACKGROUND_PHOTOS;
 
-const MARQUEE_SAMPLE_SIZE = 24;
+const MARQUEE_SAMPLE_SIZE = 36;
+const MARQUEE_ROWS = 3;
 
 function pickRandomPhotos(photos: readonly string[], count: number) {
   const next = [...photos];
@@ -24,13 +25,20 @@ function pickRandomPhotos(photos: readonly string[], count: number) {
   return next.slice(0, Math.min(count, next.length));
 }
 
-function splitMarqueeRows(photos: readonly string[]) {
-  const top: string[] = [];
-  const bottom: string[] = [];
-  photos.forEach((src, index) => {
-    (index % 2 === 0 ? top : bottom).push(src);
+// Deals photos round-robin into rows so neighbouring rows never show the same shot side by side
+function splitMarqueeRows(photos: readonly string[], rows: number) {
+  const out: string[][] = Array.from({ length: rows }, () => []);
+  photos.forEach((src, index) => out[index % rows].push(src));
+  return out;
+}
+
+// Few photos: every row shows all of them, rotated so the rows don't line up
+function rotateRows(photos: readonly string[], rows: number) {
+  return Array.from({ length: rows }, (_, r) => {
+    const shift = Math.round((r * photos.length) / rows);
+    const rotated = [...photos.slice(shift), ...photos.slice(0, shift)];
+    return r % 2 === 1 ? rotated.reverse() : rotated;
   });
-  return [top, bottom] as const;
 }
 
 function MarqueeRow({
@@ -57,8 +65,8 @@ function MarqueeRow({
                     src={src}
                     alt=""
                     fill
-                    sizes="(min-width: 768px) 38vw, 82vw"
-                    quality={55}
+                    sizes="(min-width: 768px) 24vh, 48vw"
+                    quality={60}
                     priority={eager}
                     draggable={false}
                     decoding="async"
@@ -99,15 +107,22 @@ export function PhotoMarquee({
     setSelected(pickRandomPhotos(photos, MARQUEE_SAMPLE_SIZE));
   }, [photos, compact]);
 
-  const [top, bottom] = compact
-    ? [selected, [...selected].reverse()]
-    : splitMarqueeRows(selected);
+  const rows = compact
+    ? rotateRows(selected, MARQUEE_ROWS)
+    : splitMarqueeRows(selected, MARQUEE_ROWS);
   const eagerCount = compact ? selected.length : 3;
 
   return (
     <div className={`loading-screen__marquee loading-screen__marquee--${variant}`}>
-      <MarqueeRow photos={top} copies={copies} direction="left" eagerCount={eagerCount} />
-      <MarqueeRow photos={bottom} copies={copies} direction="right" eagerCount={eagerCount} />
+      {rows.map((row, i) => (
+        <MarqueeRow
+          key={i}
+          photos={row}
+          copies={copies}
+          direction={i % 2 === 0 ? 'left' : 'right'}
+          eagerCount={eagerCount}
+        />
+      ))}
     </div>
   );
 }

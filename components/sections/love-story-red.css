@@ -1,13 +1,13 @@
 /* ==========================================================================
-   Love Story — red velvet look (components/sections/love-story.tsx)
-   Red-majority circle pattern, crimson corner decorations, and chapter text
-   on ivory / wine-glass cards (StorySection surface="pattern").
+   Love Story — royal purple velvet look (components/sections/love-story.tsx)
+   Purple circle pattern (lilac, orchid, lantern gold), corner decorations, and chapter text
+   on pearl / plum-glass cards (StorySection surface="pattern").
    Scoped to .love-story-root, .gallery-root (gallery section + /gallery page)
    and .red-velvet-root (any other section, e.g. Event Details) so sections
    without those classes keep their own palette.
    ========================================================================== */
 
-/* Luxury red velvet base: crimson glows over deep wine, darker at the edges */
+/* Royal purple velvet base: orchid glows over deep purple, darker at the edges */
 .love-story-root .plain-bubbles,
 .gallery-root .plain-bubbles,
 .red-velvet-root .plain-bubbles {
@@ -19,7 +19,7 @@
     linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 62%, var(--color-coastal-deep)) 100%);
 }
 
-/* Circles: each tone is a different depth of red, shaded like a velvet sphere
+/* Circles: each tone is a different depth of purple (plus one lantern gold), shaded like a velvet sphere
    (lit top-left, falling into shadow at the rim) so they read as volume */
 .love-story-root .plain-bubble,
 .gallery-root .plain-bubble,
@@ -36,28 +36,28 @@
 
 .love-story-root .plain-bubble--d,
 .gallery-root .plain-bubble--d,
-.red-velvet-root .plain-bubble--d { --red: #4a0710; --red-alpha: 0.85; } /* oxblood */
+.red-velvet-root .plain-bubble--d { --red: #2D1048; --red-alpha: 0.85; } /* aubergine */
 .love-story-root .plain-bubble--m,
 .gallery-root .plain-bubble--m,
-.red-velvet-root .plain-bubble--m { --red: #7a0f1a; --red-alpha: 0.8; }  /* wine */
+.red-velvet-root .plain-bubble--m { --red: #5A2387; --red-alpha: 0.8; }  /* royal purple */
 .love-story-root .plain-bubble--l,
 .gallery-root .plain-bubble--l,
-.red-velvet-root .plain-bubble--l { --red: #a3172a; --red-alpha: 0.55; } /* crimson */
+.red-velvet-root .plain-bubble--l { --red: #9B6FD1; --red-alpha: 0.55; } /* lilac */
 .love-story-root .plain-bubble--c,
 .gallery-root .plain-bubble--c,
-.red-velvet-root .plain-bubble--c { --red: #8c1222; --red-alpha: 0.75; } /* garnet */
+.red-velvet-root .plain-bubble--c { --red: #4A1C70; --red-alpha: 0.75; } /* plum */
 .love-story-root .plain-bubble--p,
 .gallery-root .plain-bubble--p,
-.red-velvet-root .plain-bubble--p { --red: #c0283a; --red-alpha: 0.5; }  /* ruby */
+.red-velvet-root .plain-bubble--p { --red: #B98BE0; --red-alpha: 0.5; }  /* lavender */
 .love-story-root .plain-bubble--b,
 .gallery-root .plain-bubble--b,
-.red-velvet-root .plain-bubble--b { --red: #5e0b16; --red-alpha: 0.8; }  /* burgundy */
+.red-velvet-root .plain-bubble--b { --red: #3A1560; --red-alpha: 0.8; }  /* deep violet */
 .love-story-root .plain-bubble--r,
 .gallery-root .plain-bubble--r,
-.red-velvet-root .plain-bubble--r { --red: #b81d32; --red-alpha: 0.6; }  /* scarlet */
+.red-velvet-root .plain-bubble--r { --red: #7B3BB0; --red-alpha: 0.6; }  /* orchid */
 .love-story-root .plain-bubble--k,
 .gallery-root .plain-bubble--k,
-.red-velvet-root .plain-bubble--k { --red: #d0425a; --red-alpha: 0.4; }  /* rose red */
+.red-velvet-root .plain-bubble--k { --red: #D2A850; --red-alpha: 0.4; }  /* lantern gold */
 
 /* Corner decorations: crimson instead of antique gold, bright enough to read on wine */
 .love-story-root .invite-section-corner-img,
@@ -137,4 +137,155 @@
   box-shadow:
     0 18px 40px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent),
     0 4px 10px color-mix(in srgb, var(--color-coastal-deep) 20%, transparent);
+}
+
+/* ---- Motif background (components/sections/love-story-motif.tsx) ------- */
+
+/* Gold sun-star lattice: diamond grid with a small eight-point star in each cell */
+.ls-motif__pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23D2A850' stroke-width='0.8'%3E%3Cpath d='M48 0 L96 48 L48 96 L0 48 Z'/%3E%3Ccircle cx='48' cy='48' r='7'/%3E%3Cpath d='M48 35 L50.5 45.5 L61 48 L50.5 50.5 L48 61 L45.5 50.5 L35 48 L45.5 45.5 Z'/%3E%3Ccircle cx='0' cy='0' r='3.5'/%3E%3Ccircle cx='96' cy='0' r='3.5'/%3E%3Ccircle cx='0' cy='96' r='3.5'/%3E%3Ccircle cx='96' cy='96' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  opacity: 0.09;
+  /* Fade the pattern out toward the top and bottom of the screen */
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+@media (min-width: 768px) {
+  .ls-motif__pattern {
+    background-size: 128px 128px;
+  }
+}
+
+.ls-motif__warmth {
+  background: radial-gradient(90% 55% at 50% 0%, color-mix(in srgb, var(--color-welcome-gold) 16%, transparent) 0%, transparent 70%);
+}
+
+.ls-motif__vignette {
+  background: radial-gradient(130% 100% at 50% 50%, transparent 55%, color-mix(in srgb, var(--color-coastal-deep) 55%, transparent) 100%);
+}
+
+/* Butterflies: position/rotation set from JS; wings flap in 3D at --flap speed */
+.ls-butterfly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--bf-size);
+  height: var(--bf-size);
+  perspective: 300px;
+  will-change: transform;
+  filter: drop-shadow(0 8px 6px rgba(20, 5, 35, 0.35));
+}
+
+.ls-butterfly__tilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(38deg);
+  transform-style: preserve-3d;
+  transition: transform 0.45s ease;
+}
+
+/* Resting on a photo: seen flat from above, slightly smaller shadow */
+.ls-butterfly[data-state="perched"] {
+  filter: drop-shadow(0 2px 2px rgba(20, 5, 35, 0.45));
+}
+
+.ls-butterfly[data-state="perched"] .ls-butterfly__tilt {
+  transform: rotateX(0deg);
+}
+
+/* At rest: wings held half-closed, slowly opening and closing now and then */
+.ls-butterfly[data-state="perched"] .ls-butterfly__wing--r {
+  animation: ls-rest-r 5s ease-in-out var(--rest-delay, 0s) infinite;
+}
+
+.ls-butterfly[data-state="perched"] .ls-butterfly__wing--l {
+  animation: ls-rest-l 5s ease-in-out var(--rest-delay, 0s) infinite;
+}
+
+@keyframes ls-rest-r {
+  0%, 30% { transform: rotateY(55deg); }
+  42%, 62% { transform: rotateY(8deg); }
+  74%, 80% { transform: rotateY(62deg); }
+  86% { transform: rotateY(30deg); }
+  100% { transform: rotateY(55deg); }
+}
+
+@keyframes ls-rest-l {
+  0%, 30% { transform: rotateY(-55deg); }
+  42%, 62% { transform: rotateY(-8deg); }
+  74%, 80% { transform: rotateY(-62deg); }
+  86% { transform: rotateY(-30deg); }
+  100% { transform: rotateY(-55deg); }
+}
+
+.ls-butterfly__wing {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.ls-butterfly__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ls-butterfly__wing--r {
+  left: 50%;
+  transform-origin: left center;
+  animation: ls-flap-r var(--flap, 0.24s) ease-in-out infinite alternate;
+}
+
+.ls-butterfly__wing--l {
+  right: 50%;
+  transform-origin: right center;
+  animation: ls-flap-l var(--flap, 0.24s) ease-in-out infinite alternate;
+}
+
+.ls-butterfly__wing--l .ls-butterfly__svg {
+  transform: scaleX(-1);
+}
+
+@keyframes ls-flap-r {
+  from { transform: rotateY(-8deg); }
+  to { transform: rotateY(72deg); }
+}
+
+@keyframes ls-flap-l {
+  from { transform: rotateY(8deg); }
+  to { transform: rotateY(-72deg); }
+}
+
+/* Slim dark body with two antennae */
+.ls-butterfly__body {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 7%;
+  height: 46%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2a1440 0%, #120720 100%);
+}
+
+.ls-butterfly__body::before,
+.ls-butterfly__body::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 1px;
+  height: 55%;
+  background: #2a1440;
+  transform-origin: bottom center;
+}
+
+.ls-butterfly__body::before { left: 10%; transform: rotate(-22deg); }
+.ls-butterfly__body::after { right: 10%; transform: rotate(22deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-butterfly { display: none !important; }
 }

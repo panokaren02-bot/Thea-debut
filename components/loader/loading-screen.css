@@ -47,8 +47,9 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.5rem;
   min-height: 100%;
+  padding-block: 0.25rem;
 }
 
 .loading-screen__marquee--desktop {
@@ -83,12 +84,17 @@
   animation: ls-slide-right 108s linear infinite;
 }
 
+/* Middle row drifts a touch slower so the three rows never sync up */
+.loading-screen__marquee-row:nth-child(2) .loading-screen__slide-track {
+  animation-duration: 124s;
+}
+
 .loading-screen__slide-strip {
   display: flex;
   height: 100%;
   flex-shrink: 0;
-  gap: 0.45rem;
-  padding-right: 0.45rem;
+  gap: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 .loading-screen__slide-photo {
@@ -96,14 +102,28 @@
   display: block;
   flex: 0 0 auto;
   height: 100%;
-  width: 82vw;
+  /* Portrait tiles — the debut photos are portrait, so faces stay uncropped */
+  aspect-ratio: 3 / 4;
   overflow: hidden;
+  border-radius: 0.6rem;
   background: color-mix(in srgb, var(--color-motif-cream) 70%, white);
+}
+
+/* Gold hairline + inner shade on every tile */
+.loading-screen__slide-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-welcome-gold) 38%, transparent),
+    inset 0 -40px 50px -30px color-mix(in srgb, var(--ls-shadow) 45%, transparent);
 }
 
 .loading-screen__slide-photo > img {
   object-fit: cover;
-  object-position: center 28%;
+  object-position: center 22%;
 }
 
 .loading-screen__backdrop-veil {
@@ -782,14 +802,6 @@
   .loading-screen__marquee--desktop {
     display: flex;
     content-visibility: visible;
-  }
-
-  .loading-screen__slide-photo {
-    width: 38vw;
-  }
-
-  .loading-screen__slide-photo > img {
-    object-position: center 24%;
   }
 
   .loading-screen__marquee-row--left .loading-screen__slide-track {
@@ -1594,14 +1606,6 @@
     display: none;
   }
 
-  .invite-photo-backdrop .loading-screen__slide-photo {
-    width: 38vw;
-  }
-
-  .invite-photo-backdrop .loading-screen__slide-photo > img {
-    object-position: center 24%;
-  }
-
   .invite-photo-backdrop .loading-screen__marquee-row--left .loading-screen__slide-track {
     animation-duration: 108s;
   }
@@ -1668,8 +1672,8 @@
 }
 
 .loading-screen__std-box-img {
-  transform: scale(1.04);
-  animation: ls-std-kenburns 12s ease-out forwards;
+  /* Whole photo stays visible — the card matches the photo's 3:4 shape */
+  object-position: center;
 }
 
 .loading-screen__std-box::after {

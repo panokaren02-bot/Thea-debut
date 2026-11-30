@@ -6,14 +6,14 @@ import {
   useEffect,
   useCallback,
   useMemo,
+  useRef,
   Suspense,
   type CSSProperties,
   type ReactNode,
 } from "react"
 import { useSearchParams } from "next/navigation"
-import dynamic from "next/dynamic"
 import Link from "next/link"
-import { motion, AnimatePresence } from "motion/react"
+import { motion, AnimatePresence, useReducedMotion, useScroll } from "motion/react"
 import { Heart, Check, X, Sparkles, MapPin } from "lucide-react"
 import localFont from "next/font/local"
 import { Cinzel, Playfair_Display } from "next/font/google"
@@ -25,18 +25,14 @@ import { InvitePhotoBackdrop } from "@/components/loader/invite-photo-backdrop"
 import { sectionType, welcomeTitleSize } from "@/lib/section-typography"
 import "@/components/loader/loading-screen.css"
 import "@/components/sections/love-story-red.css"
+import { MotifBackground } from "@/components/sections/love-story-motif"
 import { siteConfig as defaultSiteConfig } from "@/content/site"
 import { parseWeddingDate } from "@/lib/wedding-date"
 import type { ProposalRole } from "@/lib/proposal-types"
 import { parseInviteeNameFromSearchParams } from "@/lib/proposal-invite-link"
 
-const Silk = dynamic(() => import("@/components/silk"), { ssr: false })
-
 const proposalEntryEase = [0.22, 1, 0.36, 1] as const
 const CINEMATIC_ENTRY_MS = 3000
-
-const CORNER_DECO_CLASS =
-  "red-corner-deco block h-auto w-auto max-w-[52px] min-[380px]:max-w-[60px] sm:max-w-[130px] md:max-w-[185px] lg:max-w-[220px] select-none pointer-events-none opacity-90 sm:opacity-100"
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -63,10 +59,10 @@ const aboveTheBeyond = localFont({
   variable: "--font-above-beyond",
 })
 
-// Red velvet page (wine + crimson glows, crimson Silk folds, crimson corners) with the
-// invitation on ivory paper: wine ink, gold labels / script, crimson → wine buttons.
-const PAGE_BG =
-  "radial-gradient(70% 40% at 20% 10%, color-mix(in srgb, var(--color-motif-accent) 40%, transparent) 0%, transparent 70%), radial-gradient(60% 35% at 85% 60%, color-mix(in srgb, var(--color-motif-accent) 28%, transparent) 0%, transparent 70%), linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 60%, var(--color-coastal-deep)) 100%)"
+// Clean, flat look (no gradients): solid deep purple page with the shared motif (fixed gold
+// sun-star pattern behind, butterflies resting on the card) and the invitation on solid
+// ivory paper with purple ink, gold labels / script and solid purple buttons.
+const PAGE_BG = "var(--color-motif-deep)"
 const IVORY = "var(--color-motif-soft)"
 const CHAMPAGNE = "var(--color-welcome-gold)"
 const INK = "var(--color-motif-deep)"
@@ -78,13 +74,8 @@ const GOLD_BORDER = "color-mix(in srgb, var(--color-welcome-gold) 38%, transpare
 const GOLD_BORDER_SOFT = "color-mix(in srgb, var(--color-welcome-gold) 22%, transparent)"
 const INNER_SURFACE = "color-mix(in srgb, var(--color-motif-blush) 20%, var(--color-motif-soft))"
 
-const goldGradientText: CSSProperties = {
-  background:
-    "linear-gradient(168deg, var(--color-motif-deep) 0%, var(--color-motif-accent) 55%, color-mix(in srgb, var(--color-welcome-gold) 75%, var(--color-motif-deep)) 100%)",
-  WebkitBackgroundClip: "text",
-  backgroundClip: "text",
-  color: "transparent",
-}
+// Accent text (big titles, the date number, the role): solid deep purple
+const accentText: CSSProperties = { color: "var(--color-motif-accent)" }
 
 const palette = {
   body: CREAM,
@@ -94,19 +85,14 @@ const palette = {
   script: SCRIPT_GREEN,
 } as const
 
-const ambientGlowStyle = {
-  background:
-    "radial-gradient(ellipse 80% 65% at 50% 50%, color-mix(in srgb, var(--color-welcome-gold) 18%, transparent), transparent 68%)",
-} as const
+const ambientGlowStyle = { background: "transparent" } as const
 
 const dividerLineStyle = {
-  background:
-    "linear-gradient(to right, transparent, color-mix(in srgb, var(--color-welcome-gold) 65%, transparent), transparent)",
+  background: "color-mix(in srgb, var(--color-welcome-gold) 55%, transparent)",
 } as const
 
 const primaryBtnStyle: CSSProperties = {
-  background:
-    "linear-gradient(180deg, var(--color-motif-accent) 0%, var(--color-motif-deep) 100%)",
+  background: "var(--color-motif-deep)",
   borderColor: "color-mix(in srgb, var(--color-welcome-gold) 65%, transparent)",
   color: "#fff",
   boxShadow: "0 12px 24px -12px color-mix(in srgb, var(--color-welcome-navy) 70%, transparent)",
@@ -154,37 +140,15 @@ function T({ text, className = "" }: { text: string; className?: string }) {
   )
 }
 
-function ProposalCornerDecorations() {
-  const decos = useSiteConfig().proposal.decos
-  const corners = [
-    { src: decos.topLeft, pos: "left-0 top-0" },
-    { src: decos.topRight, pos: "right-0 top-0" },
-    { src: decos.bottomLeft, pos: "bottom-0 left-0" },
-    { src: decos.bottomRight, pos: "bottom-0 right-0" },
-  ]
-  return (
-    <>
-      {corners.map(({ src, pos }) =>
-        src ? (
-          <div key={pos} className={`pointer-events-none absolute z-[5] ${pos}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt="" aria-hidden className={CORNER_DECO_CLASS} />
-          </div>
-        ) : null,
-      )}
-    </>
-  )
-}
-
 function OrnamentalDivider({ compact = false }: { compact?: boolean }) {
   return (
     <div
       className={`mx-auto flex items-center justify-center gap-2 ${compact ? "max-w-[10rem]" : "max-w-xs sm:max-w-sm"}`}
       aria-hidden
     >
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[color-mix(in_srgb,var(--color-welcome-gold)_65%,transparent)] to-transparent" />
+      <span className="h-px flex-1 bg-[color-mix(in_srgb,var(--color-welcome-gold)_50%,transparent)]" />
       <span className="h-1 w-1 rotate-45 bg-[var(--color-welcome-gold)]" />
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[color-mix(in_srgb,var(--color-welcome-gold)_65%,transparent)] to-transparent" />
+      <span className="h-px flex-1 bg-[color-mix(in_srgb,var(--color-welcome-gold)_50%,transparent)]" />
     </div>
   )
 }
@@ -242,7 +206,7 @@ function LayeredProposalTitle({ main, script }: { main: string; script: string }
     >
       <span
         className={`${theSeasons.className} block uppercase leading-[0.92] tracking-[0.05em] min-[400px]:tracking-[0.08em] sm:leading-[0.94] sm:tracking-[0.12em] md:tracking-[0.14em]`}
-        style={{ fontSize: "var(--welcome-size)", ...goldGradientText }}
+        style={{ fontSize: "var(--welcome-size)", ...accentText }}
       >
         <T text={main} />
       </span>
@@ -280,11 +244,11 @@ function Paragraphs({ lines, className = "" }: { lines: readonly string[]; class
 function ProposalCard({ children }: { children: ReactNode }) {
   return (
     <div className="relative mx-auto w-full max-w-2xl">
-      <div className="pointer-events-none absolute -inset-3 rounded-[2rem] opacity-60 blur-2xl" style={ambientGlowStyle} aria-hidden />
       <div
+        data-perch
         className="relative overflow-hidden rounded-[1.5rem] border sm:rounded-[1.85rem]"
         style={{
-          background: `radial-gradient(120% 40% at 50% 0%, color-mix(in srgb, white 70%, transparent) 0%, transparent 60%), linear-gradient(170deg, ${IVORY} 0%, var(--color-motif-cream) 100%)`,
+          background: IVORY,
           borderColor: GOLD_BORDER,
           boxShadow:
             "0 32px 64px -28px color-mix(in srgb, var(--color-coastal-deep) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / 85%)",
@@ -305,14 +269,14 @@ function ProposalCard({ children }: { children: ReactNode }) {
           aria-hidden
         />
 
-        <div className="relative z-20 px-6 py-10 text-center sm:px-12 sm:py-14 md:px-14">{children}</div>
+        <div className="relative z-20 px-5 py-8 text-center min-[400px]:px-6 sm:px-12 sm:py-14 md:px-14">{children}</div>
       </div>
     </div>
   )
 }
 
 /**
- * Couple-name lettering tinted with the motif gradient (same treatment as the opening screen).
+ * Couple-name lettering tinted solid motif purple (same treatment as the opening screen).
  * The PNG is used as a mask, so any lettering image picks up the theme colours.
  */
 function CoupleNameLockup({ src, alt }: { src: string; alt: string }) {
@@ -326,7 +290,7 @@ function CoupleNameLockup({ src, alt }: { src: string; alt: string }) {
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(118deg, var(--couple-name-fill, var(--color-welcome-navy)) 0%, var(--couple-name-fill-mid, var(--color-motif-deep)) 48%, var(--couple-name-fill-accent, var(--color-welcome-heading)) 100%)",
+            "var(--couple-name-fill, var(--color-motif-deep))",
           WebkitMaskImage: `url("${src}")`,
           maskImage: `url("${src}")`,
           WebkitMaskSize: "contain",
@@ -367,7 +331,7 @@ function DateLockup() {
           <span className="absolute inset-0 -z-0 rounded-full opacity-80 blur-xl" style={ambientGlowStyle} aria-hidden />
           <span
             className={`${playfair.className} relative block text-[clamp(2.8rem,13vw,4.25rem)] font-semibold italic leading-[0.95] tabular-nums`}
-            style={goldGradientText}
+            style={accentText}
           >
             {parsed.day}
           </span>
@@ -378,7 +342,7 @@ function DateLockup() {
           <DividerLine className="w-full" />
         </div>
       </div>
-      <p className={`${cinzel.className} mt-2 text-[0.8rem] font-semibold tracking-[0.42em] sm:text-sm`} style={goldGradientText}>
+      <p className={`${cinzel.className} mt-2 text-[0.8rem] font-semibold tracking-[0.42em] sm:text-sm`} style={accentText}>
         {parsed.year}
       </p>
     </div>
@@ -388,12 +352,22 @@ function DateLockup() {
 /** Top of the invitation card: sprig, eyebrow, couple names with sprigs, script line, date. */
 function CardHeader() {
   const siteConfig = useSiteConfig()
-  const { ornament, labels, coupleNameImage, nameDecos, showDate } = siteConfig.proposal
+  const { ornament, labels, coupleNameImage, nameDecos, showDate, topImage } = siteConfig.proposal
   const celebrant = celebrantName(siteConfig)
   const sprig = "pointer-events-none absolute top-1/2 h-auto w-12 -translate-y-1/2 select-none opacity-90 sm:w-20"
 
   return (
     <header className="mb-8 sm:mb-10">
+      {topImage ? (
+        // Top-center image (site.ts → proposal.topImage)
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={topImage}
+          alt=""
+          aria-hidden
+          className="mx-auto -mt-2 mb-5 block h-auto w-full max-w-[17rem] select-none drop-shadow-[0_14px_22px_color-mix(in_srgb,var(--color-motif-deep)_22%,transparent)] sm:-mt-4 sm:mb-7 sm:max-w-[23rem]"
+        />
+      ) : null}
       {ornament ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={ornament} alt="" aria-hidden className="mx-auto mb-3 block h-auto w-24 select-none sm:mb-4 sm:w-32" />
@@ -453,13 +427,11 @@ function SignOff({ line }: { line: string }) {
 function ProposalLetter({
   copyKey,
   inviteeName,
-  roleTitle,
   fill,
   bodyClass,
 }: {
   copyKey: CopyKey
   inviteeName: string
-  roleTitle: string
   fill: (text: string) => string
   bodyClass: string
 }) {
@@ -477,7 +449,7 @@ function ProposalLetter({
   const greetingName = inviteeName.trim() || "Friend"
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-7 text-center sm:space-y-8">
+    <div className="mx-auto w-full max-w-lg space-y-6 text-center sm:space-y-8">
       {/* Greeting */}
       <div className="space-y-3">
         <p
@@ -497,7 +469,7 @@ function ProposalLetter({
 
       {/* Save the date */}
       <div
-        className="relative mx-auto max-w-md overflow-hidden rounded-2xl border px-5 py-6 sm:px-8 sm:py-7"
+        className="relative mx-auto max-w-md overflow-hidden rounded-2xl border px-4 py-5 sm:px-8 sm:py-7"
         style={{ background: INNER_SURFACE, borderColor: GOLD_BORDER_SOFT }}
       >
         <div className="pointer-events-none absolute inset-1.5 rounded-xl" style={{ border: `1px solid ${GOLD_BORDER_SOFT}` }} aria-hidden />
@@ -528,30 +500,6 @@ function ProposalLetter({
 
       <Paragraphs lines={copy.body.map(fill)} className={bodyClass} />
 
-      {/* Role / name summary (wedding party only, when the link carries a name) */}
-      {copyKey === "party" && inviteeName.trim() ? (
-        <div
-          className="mx-auto grid max-w-md grid-cols-2 gap-px overflow-hidden rounded-2xl border"
-          style={{ borderColor: GOLD_BORDER_SOFT, background: GOLD_BORDER_SOFT }}
-        >
-          {[
-            { label: labels.roleOffered, value: roleTitle, color: INK },
-            { label: labels.preparedFor, value: inviteeName.trim(), color: SCRIPT_GREEN },
-          ].map((cell) => (
-            <div key={cell.label} className="px-3 py-4 sm:px-4 sm:py-5" style={{ background: IVORY }}>
-              <SmallCaps className="text-[0.58rem] sm:text-[0.62rem]">
-                <T text={cell.label} />
-              </SmallCaps>
-              <p
-                className={`${theSeasons.className} mt-1.5 text-[0.98rem] tracking-wide [overflow-wrap:anywhere] sm:text-lg`}
-                style={{ color: cell.color }}
-              >
-                <T text={cell.value} />
-              </p>
-            </div>
-          ))}
-        </div>
-      ) : null}
 
       {copy.askLead ? (
         <SmallCaps className="mx-auto max-w-sm">
@@ -585,7 +533,7 @@ function ProposalAsk({
 
   return (
     <div
-      className="relative mx-auto mt-8 w-full max-w-lg rounded-2xl border px-5 py-8 sm:mt-10 sm:px-8 sm:py-10"
+      className="relative mx-auto mt-7 w-full max-w-lg rounded-2xl border px-3.5 py-7 min-[400px]:px-5 sm:mt-10 sm:px-8 sm:py-10"
       style={{ borderColor: GOLD_BORDER_SOFT, background: "color-mix(in srgb, var(--color-motif-blush) 12%, transparent)" }}
     >
       {coupleImage ? (
@@ -601,8 +549,8 @@ function ProposalAsk({
       ) : null}
 
       <h2 className={`${theSeasons.className} mx-auto max-w-md text-[clamp(1.15rem,5.2vw,1.6rem)] leading-snug tracking-[0.04em]`} style={{ color: INK }}>
-        <T text={labels.askQuestion} />
-        <span className="block pt-1 text-[1.3em] capitalize [overflow-wrap:anywhere]" style={goldGradientText}>
+        <T text={/^(one of|my)\b/i.test(roleTitle) ? labels.askQuestion : `${labels.askQuestion} my`} />
+        <span className="block pt-1 text-[1.3em] capitalize [overflow-wrap:anywhere]" style={accentText}>
           <T text={`${roleTitle}?`} />
         </span>
       </h2>
@@ -723,6 +671,9 @@ function ProposalPageInner({ role }: ProposalPageProps) {
   const siteConfig = useSiteConfig()
   const { labels } = siteConfig.proposal
   const copyKey = copyKeyFor(role)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: rootRef, offset: ["start end", "end start"] })
   const copy = siteConfig.proposal.copy[copyKey]
   const confirmedDisplayName = (inviteeFromLink || preferredName).trim()
 
@@ -833,15 +784,18 @@ function ProposalPageInner({ role }: ProposalPageProps) {
 
   return (
     <div
-      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative min-h-[100dvh] select-none px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:py-16 md:py-20 ${pageScrollLocked ? "overflow-hidden" : "overflow-x-hidden"}`}
+      ref={rootRef}
+      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative min-h-[100dvh] select-none px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:py-16 md:py-20 ${pageScrollLocked ? "overflow-hidden" : "overflow-x-clip"}`}
       style={{ background: PAGE_BG, color: CREAM }}
     >
-      {/* Crimson Silk folds drifting over the wine background */}
-      <div className="pointer-events-none fixed inset-0 z-0 opacity-[0.28]" aria-hidden>
-        <Suspense fallback={<div className="h-full w-full" style={{ background: PAGE_BG }} />}>
-          <Silk speed={6} scale={1} color="#A3172A" noiseIntensity={0} rotation={0.25} />
-        </Suspense>
-      </div>
+      {/* Shared motif: gold pattern behind; butterflies only once the card is showing
+          (so they never fly over the loading screen or the envelope) */}
+      <MotifBackground
+        progress={scrollYProgress}
+        animate={!reduceMotion}
+        rootRef={rootRef}
+        butterflies={proposalVisible}
+      />
 
       {loadingOverlayVisible && (
         <div className="invite-photo-backdrop-wrap invite-photo-backdrop-wrap--loading" aria-hidden="true">
@@ -879,8 +833,6 @@ function ProposalPageInner({ role }: ProposalPageProps) {
         className={`relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center justify-start pt-6 pb-4 sm:min-h-[calc(100dvh-8rem)] sm:justify-center sm:pt-0 ${proposalVisible ? "" : "pointer-events-none"}`}
         style={{ color: palette.body }}
       >
-        {proposalVisible && <ProposalCornerDecorations />}
-
         <AnimatePresence mode="wait">
           {flowState === "question" && (
             <motion.div key="question" className="relative z-10 w-full" {...cardMotion}>
@@ -889,7 +841,6 @@ function ProposalPageInner({ role }: ProposalPageProps) {
                 <ProposalLetter
                   copyKey={copyKey}
                   inviteeName={inviteeFromLink || preferredName}
-                  roleTitle={role.title}
                   fill={fill}
                   bodyClass={bodyClass}
                 />

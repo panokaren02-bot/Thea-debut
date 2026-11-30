@@ -1,15 +1,14 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { RefreshCw, Users, Armchair, Crown } from "lucide-react"
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react"
+import { AnimatePresence, motion, useReducedMotion, useScroll, type Variants } from "motion/react"
 import localFont from "next/font/local"
 import { Cinzel } from "next/font/google"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 import { fetchInvitationList } from "@/lib/invitation-data"
-import { PlainBubbles } from "@/components/loader/PlainBubbles"
-import "@/components/loader/loading-screen.css"
+import { MotifBackground } from "@/components/sections/love-story-motif"
 import "@/components/sections/love-story-red.css"
 
 const cinzel = Cinzel({
@@ -29,10 +28,9 @@ const aboveTheBeyond = localFont({
   variable: "--font-above-beyond",
 })
 
-// Red velvet vibe (same as My Story, Gallery, Event Details, Entourage): white + gold
-// text on the red circle pattern; the stats and guest cards are ivory paper with wine
-// names, gold labels and crimson → wine badges.
-// Circle + corner colors: components/sections/love-story-red.css (.red-velvet-root)
+// Same look as My Story, Gallery, Event Details, Entourage: white + gold text on the purple
+// gradient with the shared motif (fixed gold sun-star pattern behind, butterflies above
+// resting on the stats and guest cards); the cards are ivory paper with purple + gold ink.
 // TEAL keeps its template name but is now the wine ink used on the ivory cards.
 const TEAL = "var(--color-motif-deep)"
 const IVORY = "var(--color-motif-soft)"
@@ -47,7 +45,8 @@ const TEAL_SOFT = "color-mix(in srgb, var(--color-motif-deep) 60%, transparent)"
 const DEEP_GRADIENT = "linear-gradient(180deg, var(--color-motif-accent) 0%, var(--color-motif-deep) 100%)"
 const SAGE_GRADIENT = "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep)) 100%)"
 
-const sectionBg = "color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep))"
+const sectionBg =
+  "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 62%, var(--color-coastal-deep)) 100%)"
 
 const textLift =
   "0 1px 2px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent), 0 2px 14px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent)"
@@ -69,9 +68,6 @@ const cardStyle = {
   boxShadow:
     "0 24px 50px -24px color-mix(in srgb, var(--color-coastal-deep) 75%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-welcome-gold) 35%, transparent)",
 } as const
-
-const CORNER_DECO_CLASS =
-  "red-corner-deco block h-auto w-auto max-w-[130px] sm:max-w-[200px] md:max-w-[260px] lg:max-w-[320px] select-none"
 
 const refreshButtonStyle = {
   borderColor: "color-mix(in srgb, var(--color-welcome-gold) 65%, transparent)",
@@ -110,17 +106,9 @@ const cardVariants: Variants = {
   exit: { opacity: 0, y: -14, scale: 0.98, filter: "blur(3px)", transition: { duration: 0.35, ease } },
 }
 
-function DecoImg({ src, className }: { src: string; className: string }) {
-  if (!src) return null
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} loading="lazy" decoding="async" alt="" aria-hidden="true" className={className} />
-  )
-}
-
-// Gold hairlines + diamond; onBg = sits directly on the red pattern (bright gold)
-function DiamondDivider({ onBg: onPattern = false }: { onBg?: boolean }) {
-  const line = onPattern ? GOLD : GOLD_INK
+// Gold hairlines + diamond, used inside the ivory stats card
+function DiamondDivider() {
+  const line = GOLD_INK
   return (
     <div className="flex items-center justify-center gap-2" aria-hidden>
       <span className="h-px w-10 sm:w-16" style={{ background: `linear-gradient(to right, transparent, ${line})` }} />
@@ -194,9 +182,10 @@ interface Guest {
 export function BookOfGuests() {
   const siteConfig = useSiteConfig()
   const copy = siteConfig.bookOfGuests
-  const { decos } = copy
   const CARDS_PER_VIEW = Math.max(1, copy.cardsPerView || 4)
   const reduceMotion = useReducedMotion()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: rootRef, offset: ["start end", "end start"] })
   const [totalGuests, setTotalGuests] = useState(0)
   const [rsvpCount, setRsvpCount] = useState(0)
   const [confirmedGuests, setConfirmedGuests] = useState<Guest[]>([])
@@ -333,25 +322,11 @@ export function BookOfGuests() {
   return (
     <div
       id="guests"
-      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative isolate z-10 overflow-hidden pt-12 pb-10 sm:pt-14 sm:pb-12 md:pt-16 md:pb-14 lg:pt-20 lg:pb-16`}
+      ref={rootRef}
+      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative isolate z-10 overflow-clip pt-12 pb-10 sm:pt-14 sm:pb-12 md:pt-16 md:pb-14 lg:pt-20 lg:pb-16`}
       style={{ background: sectionBg }}
     >
-      {/* Red circle pattern (colors: components/sections/love-story-red.css) */}
-      <PlainBubbles />
-
-      {/* Corner decorations (from site.ts) */}
-      <div className="pointer-events-none absolute left-0 top-0 z-10">
-        <DecoImg src={decos.topLeft} className={CORNER_DECO_CLASS} />
-      </div>
-      <div className="pointer-events-none absolute right-0 top-0 z-10">
-        <DecoImg src={decos.topRight} className={CORNER_DECO_CLASS} />
-      </div>
-      <div className="pointer-events-none absolute bottom-0 left-0 z-10">
-        <DecoImg src={decos.bottomLeft} className={CORNER_DECO_CLASS} />
-      </div>
-      <div className="pointer-events-none absolute bottom-0 right-0 z-10">
-        <DecoImg src={decos.bottomRight} className={CORNER_DECO_CLASS} />
-      </div>
+      <MotifBackground progress={scrollYProgress} animate={!reduceMotion} rootRef={rootRef} />
 
       {/* Section Header */}
       <motion.div
@@ -361,12 +336,7 @@ export function BookOfGuests() {
         whileInView="show"
         viewport={{ once: true, amount: 0.3 }}
       >
-        <DecoImg
-          src={decos.headerOrnament}
-          className="mx-auto mb-3 block h-auto w-28 select-none sm:mb-4 sm:w-36 md:w-44"
-        />
-        <DiamondDivider onBg />
-        <div className="mt-4 mb-4 sm:mt-5 sm:mb-5">
+        <div className="mb-4 sm:mb-5">
           <BookOfGuestsTitle title={copy.title} subtitle={copy.subtitle} />
         </div>
         <p
@@ -393,6 +363,7 @@ export function BookOfGuests() {
           viewport={{ once: true, amount: 0.3 }}
         >
           <div
+            data-perch
             className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem]"
             style={cardStyle}
           >
@@ -535,6 +506,7 @@ export function BookOfGuests() {
                       variants={cardVariants}
                       whileHover={reduceMotion ? undefined : { y: -3 }}
                       transition={{ duration: 0.3, ease }}
+                      data-perch
                       className="group relative overflow-hidden rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5"
                       style={cardStyle}
                     >
@@ -731,11 +703,6 @@ export function BookOfGuests() {
             </div>
           </motion.div>
         )}
-
-        <DecoImg
-          src={decos.footerVine}
-          className="mx-auto mt-10 block h-auto w-56 select-none opacity-90 sm:mt-12 sm:w-72 md:w-96"
-        />
       </div>
     </div>
   )

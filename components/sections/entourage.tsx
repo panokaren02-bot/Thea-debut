@@ -10,8 +10,8 @@ import { Cinzel } from "next/font/google"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { fetchUntilReady, isAbortError } from "@/lib/fetch-until-ready"
 import { fetchInvitationList, readCachedInvitationList } from "@/lib/invitation-data"
-import { PlainBubbles } from "@/components/loader/PlainBubbles"
-import "@/components/loader/loading-screen.css"
+import { useReducedMotion, useScroll } from "motion/react"
+import { MotifBackground } from "@/components/sections/love-story-motif"
 import "@/components/sections/love-story-red.css"
 
 const cinzel = Cinzel({
@@ -31,9 +31,9 @@ const aboveTheBeyond = localFont({
   variable: "--font-above-beyond",
 })
 
-// Red velvet vibe (same as My Story, Gallery, Event Details): white + gold text on the
-// red circle pattern; the arched name card stays ivory paper with wine + gold ink.
-// Circle + corner colors: components/sections/love-story-red.css (.red-velvet-root)
+// Same look as My Story, Gallery, Event Details: white + gold text on the purple gradient
+// with the shared motif (fixed gold sun-star pattern behind, butterflies above resting on
+// the arched name card); the card stays ivory paper with purple + gold ink.
 const GOLD = "var(--color-welcome-gold)"
 const GOLD_INK = "color-mix(in srgb, var(--color-welcome-gold) 78%, var(--color-motif-deep))"
 const PAPER =
@@ -44,7 +44,8 @@ const SCRIPT = GOLD_INK // role titles on the card
 const BODY = "color-mix(in srgb, var(--color-welcome-text) 88%, var(--color-motif-deep))"
 const HAIRLINE = "color-mix(in srgb, var(--color-welcome-gold) 55%, transparent)"
 
-const sectionBg = "color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep))"
+const sectionBg =
+  "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 62%, var(--color-coastal-deep)) 100%)"
 
 const textLift =
   "0 1px 2px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent), 0 2px 14px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent)"
@@ -67,33 +68,12 @@ const cardStyle = {
     "0 30px 60px -28px color-mix(in srgb, var(--color-coastal-deep) 80%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-welcome-gold) 40%, transparent)",
 } as const
 
-const CORNER_DECO_CLASS =
-  "red-corner-deco block h-auto w-auto max-w-[130px] sm:max-w-[200px] md:max-w-[260px] lg:max-w-[320px] select-none"
-
 const palette = {
   body: BODY,
   heading: NAVY,
   label: ACCENT,
   accent: ACCENT,
 } as const
-
-function DecoImg({ src, className }: { src: string; className: string }) {
-  if (!src) return null
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} loading="lazy" decoding="async" alt="" aria-hidden="true" className={className} />
-  )
-}
-
-function OutsideDivider() {
-  return (
-    <div className="flex items-center justify-center gap-2">
-      <span className="h-px w-10 sm:w-16" style={{ background: "linear-gradient(to right, transparent, var(--color-welcome-gold))" }} />
-      <span className="h-1.5 w-1.5 rotate-45" style={{ background: GOLD }} aria-hidden />
-      <span className="h-px w-10 sm:w-16" style={{ background: "linear-gradient(to left, transparent, var(--color-welcome-gold))" }} />
-    </div>
-  )
-}
 
 const SECTION_TITLE_CLASS = `${theSeasons.className} text-[0.65rem] sm:text-[0.78rem] md:text-[0.9rem] tracking-[0.08em] sm:tracking-[0.12em] md:tracking-[0.14em] uppercase leading-tight`
 
@@ -478,7 +458,6 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
   const sponsorsPath = sponsorsUrl(sponsorsList)
   const siteConfig = useSiteConfig()
   const content = siteConfig.entourage
-  const { decos } = content
   const celebrant = siteConfig.celebrant?.fullName || celebrantName(siteConfig)
   const ROLE_CATEGORY_ORDER = useMemo(
     () => [...(content.categoryOrder ?? []), ...TEMPLATE_CATEGORY_ORDER.filter((c) => !(content.categoryOrder ?? []).includes(c))],
@@ -491,6 +470,8 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
   const [error, setError] = useState<string | null>(null)
   const [isVisible, setIsVisible] = useState(false)
   const sectionRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] })
 
   const loadParty = async (signal?: AbortSignal, { reload = false } = {}) => {
     const cached = readCachedParty(sponsorsPath)
@@ -762,37 +743,15 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
   return (
     <div
       ref={sectionRef}
-      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-hidden`}
+      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-clip`}
       style={{ background: sectionBg }}
     >
-      {/* Red circle pattern (colors: components/sections/love-story-red.css) */}
-      <PlainBubbles />
+      <MotifBackground progress={scrollYProgress} animate={!reduceMotion} rootRef={sectionRef} />
       <Section
         id="entourage"
         className="relative z-10 overflow-hidden pt-8 pb-8 sm:pt-10 sm:pb-10 md:pt-12 md:pb-12 lg:pt-14 lg:pb-14"
       >
-        {/* Corner decorations (from site.ts) */}
-        <div className="pointer-events-none absolute left-0 top-0 z-10">
-          <DecoImg src={decos.topLeft} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute right-0 top-0 z-10">
-          <DecoImg src={decos.topRight} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 left-0 z-10">
-          <DecoImg src={decos.bottomLeft} className={CORNER_DECO_CLASS} />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 right-0 z-10">
-          <DecoImg src={decos.bottomRight} className={CORNER_DECO_CLASS} />
-        </div>
-
       <div className={`relative z-20 mx-auto mb-8 max-w-5xl px-3 text-center @container/entourage sm:mb-10 sm:px-4 md:mb-12 transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-10"}`}>
-        <DecoImg
-          src={decos.headerOrnament}
-          className="mx-auto mb-3 block h-auto w-28 select-none sm:mb-4 sm:w-36 md:w-44"
-        />
-        <div className="mx-auto mb-4 sm:mb-5 md:mb-6">
-          <OutsideDivider />
-        </div>
         <p
           className={`${cinzel.className} mx-auto max-w-[20rem] px-2 text-[0.625rem] font-semibold leading-snug tracking-[0.12em] min-[400px]:max-w-none min-[400px]:text-[0.6875rem] min-[400px]:tracking-[0.16em] sm:text-[0.8125rem] sm:tracking-[0.2em] md:text-sm md:tracking-[0.22em]`}
           style={onBgGold}
@@ -824,7 +783,10 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
         }`}
       >
         <div className="relative">
+          {/* Butterflies rest on the arch apex, the sides and the bottom corners (no top corners on an arch) */}
           <div
+            data-perch
+            data-perch-spots="2,3,4,5,6"
             className="relative z-20 overflow-hidden rounded-t-full"
             style={cardStyle}
           >
@@ -1668,10 +1630,6 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
           </div>
         </div>
         </div>
-        <DecoImg
-          src={decos.footerVine}
-          className="relative z-20 mx-auto mt-10 block h-auto w-56 select-none opacity-90 sm:mt-12 sm:w-72 md:w-96"
-        />
       </div>
       </Section>
     </div>

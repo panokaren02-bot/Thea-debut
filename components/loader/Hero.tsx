@@ -22,6 +22,7 @@ import { InviteParticles } from '@/components/loader/InviteParticles';
 import { InvitePhotoBackdrop } from '@/components/loader/invite-photo-backdrop';
 import { PlainAtmosphere } from '@/components/loader/PlainAtmosphere';
 import { PlainBubbles } from '@/components/loader/PlainBubbles';
+import { WaxSeal } from '@/components/loader/WaxSeal';
 import localFont from 'next/font/local';
 import { withRomanNumerals } from '@/components/title-numerals';
 import { Lora, Playfair_Display } from 'next/font/google';
@@ -60,6 +61,9 @@ interface HeroProps {
 }
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+// Floating particles read as drifting lantern light: gold, champagne, lilac, lavender, ivory
+const LANTERN_GLOW = ['#F4C87A', '#F6E2B0', '#D9BFF2', '#B98BE0', '#FFF3DC'] as const;
 
 // Short joining words in the headline ("Save the Date") are set in script — matches the loading screen
 const SCRIPT_WORDS = new Set(['the', 'of', 'and', '&', 'a']);
@@ -102,7 +106,13 @@ function getFocusLiftPhase(phase: EnvelopePhase): 'idle' | 'opening' | 'photos' 
 
 const photoEmergenceEase: Transition = { duration: 2.35, ease: [0.22, 1, 0.18, 1] };
 const letterEmergenceEase: Transition = { duration: 3.05, ease: [0.5, 0.02, 0.14, 1] };
-const flapEase: Transition = { duration: 1.1, ease: [0.65, 0, 0.35, 1] };
+// Flap: lifts toward the viewer, swings just past flat, then settles back like paper
+const FLAP_OPEN_MS = 1350;
+const flapOpenEase: Transition = {
+  duration: FLAP_OPEN_MS / 1000,
+  times: [0, 0.7, 0.86, 1],
+  ease: [[0.55, 0.05, 0.35, 1], 'easeOut', 'easeInOut'],
+};
 const inviteExitEase: Transition = { duration: 1.65, ease: [0.22, 1, 0.36, 1], delay: 0.75 };
 const inviteEnterEase: Transition = { duration: 1.2, ease: [0.22, 1, 0.36, 1] };
 const letterExitEase: Transition = { duration: 1.55, ease: [0.16, 1, 0.3, 1] };
@@ -319,7 +329,7 @@ export const Hero: React.FC<HeroProps> = ({
 
     setLiveMessage('Opening envelope.');
     setPhase('flap-open');
-    await wait(1100);
+    await wait(FLAP_OPEN_MS);
 
     setLiveMessage('Invitation rising.');
     setPhase('rising');
@@ -351,7 +361,7 @@ export const Hero: React.FC<HeroProps> = ({
   /* Match reference sample: single flap, rotateX(180deg) positive, origin top center */
   const flapVariants: Variants = {
     closed: { rotateX: 0 },
-    open: { rotateX: 180 },
+    open: { rotateX: [0, 186, 177.5, 180] },
   };
 
   const sealVariants: Variants = {
@@ -592,7 +602,7 @@ export const Hero: React.FC<HeroProps> = ({
 
       {!reduceMotion && (
         <div className="env-invite-particles pointer-events-none" aria-hidden="true">
-          <InviteParticles count={28} />
+          <InviteParticles count={28} palette={LANTERN_GLOW} />
         </div>
       )}
 
@@ -695,7 +705,7 @@ export const Hero: React.FC<HeroProps> = ({
               variants={flapVariants}
               initial="closed"
               animate={flapIsOpen ? 'open' : 'closed'}
-              transition={flapEase}
+              transition={flapIsOpen && !reduceMotion ? flapOpenEase : { duration: 0.01 }}
               style={{ transformOrigin: 'top center' }}
               aria-hidden="true"
             />
@@ -851,10 +861,30 @@ export const Hero: React.FC<HeroProps> = ({
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
               >
-                <line x1="0" y1="0" x2="50" y2="50" />
-                <line x1="100" y1="0" x2="50" y2="50" />
-                <line x1="0" y1="100" x2="50" y2="50" />
-                <line x1="100" y1="100" x2="50" y2="50" />
+                <defs>
+                  <filter id="env-crease-blur" x="-10%" y="-10%" width="120%" height="120%">
+                    <feGaussianBlur stdDeviation="0.9 1.2" />
+                  </filter>
+                </defs>
+                {/* Soft shadow the top flap casts onto the panels below it */}
+                <g className="env-invite-creases__shadow" filter="url(#env-crease-blur)">
+                  <line x1="0" y1="0.8" x2="50" y2="51.5" />
+                  <line x1="100" y1="0.8" x2="50" y2="51.5" />
+                </g>
+                {/* Light catching the lower edge of each fold */}
+                <g className="env-invite-creases__light" transform="translate(0 0.7)">
+                  <line x1="0" y1="0" x2="50" y2="50" />
+                  <line x1="100" y1="0" x2="50" y2="50" />
+                  <line x1="0" y1="100" x2="50" y2="50" />
+                  <line x1="100" y1="100" x2="50" y2="50" />
+                </g>
+                {/* The crease itself */}
+                <g className="env-invite-creases__line">
+                  <line className="is-flap" x1="0" y1="0" x2="50" y2="50" />
+                  <line className="is-flap" x1="100" y1="0" x2="50" y2="50" />
+                  <line x1="0" y1="100" x2="50" y2="50" />
+                  <line x1="100" y1="100" x2="50" y2="50" />
+                </g>
               </svg>
             </div>
 
@@ -890,14 +920,21 @@ export const Hero: React.FC<HeroProps> = ({
                 disabled={phase !== 'idle'}
                 aria-label="Break the wax seal to open the invitation"
               >
-                <Image
-                  src={content.sealImage ?? defaultSiteConfig.loadingScreen.sealImage}
-                  alt=""
-                  fill
-                  priority
-                  sizes="(min-width: 768px) 148px, 132px"
-                  className="env-invite-seal-img object-contain"
-                />
+                {content.sealImage ? (
+                  <Image
+                    src={content.sealImage}
+                    alt=""
+                    fill
+                    priority
+                    sizes="(max-width: 767px) 40vw, 180px"
+                    className="env-invite-seal-img"
+                  />
+                ) : (
+                  <WaxSeal
+                    monogram={content.sealMonogram || celebrant.charAt(0)}
+                    fontClassName={theSeasons.className}
+                  />
+                )}
               </motion.button>
             </div>
 
@@ -929,7 +966,10 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
         </motion.div>
 
-          <p className="env-invite-hint">{content.hintText}</p>
+          <p className="env-invite-hint">
+            {content.hintText}
+            <span className="env-invite-hint__flourish" aria-hidden="true" />
+          </p>
 
           </motion.div>
         </div>
@@ -953,7 +993,7 @@ export const Hero: React.FC<HeroProps> = ({
               className="env-invite-days-to-go"
               variants={revealCopyItemVariants}
             >
-              {countdownText}
+              {fill(countdownText)}
             </motion.p>
           )}
           <motion.h2 variants={revealCopyItemVariants}>{content.message}</motion.h2>

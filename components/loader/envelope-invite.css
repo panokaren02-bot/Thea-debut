@@ -1,5 +1,23 @@
-/* ── Design tokens — app/globals.css motif + welcome (Sage Green Botanical) ── */
+/* ── Design tokens ──
+   "Tangled" palette, same as the loading screen and the rest of the site
+   (app/globals.css): midnight aubergine, royal purple, orchid, lantern gold,
+   lavender-pearl paper. Re-pointed here so every rule below picks them up. */
 .env-invite-screen {
+  --color-coastal-deep: #1C0B2B;
+  --color-welcome-navy: #1C0B2B;
+  --color-motif-deep: #5A2387;
+  --color-motif-accent: #7B3BB0;
+  --color-motif-medium: #D2A850;
+  --color-welcome-gold: #E2B95E;
+  --color-motif-blush: #F6E2B0;
+  --color-motif-cream: #F3ECF9;
+  --color-motif-soft: #FDFAFF;
+  --color-motif-silver: #ECE4F4;
+  --color-welcome-text: #2A1340;
+  --color-welcome-text-soft: #5B4670;
+  --color-welcome-bg: #F8F3FC;
+  --color-welcome-bg-soft: #F3ECF9;
+
   --env-shadow-tint: var(--color-welcome-navy);
   --env-type-light: var(--color-motif-soft);
 
@@ -16,7 +34,7 @@
   --env-text: var(--color-welcome-text);
   --env-text-soft: var(--color-welcome-text-soft);
   --env-wax: var(--color-welcome-gold);
-  --env-seal-light: var(--color-motif-silver);
+  --env-seal-light: #C9A6E6;
   --env-seal-gold: var(--color-welcome-gold);
   --env-seal-mid: var(--color-motif-accent);
   --env-seal-deep: var(--color-motif-deep);
@@ -3002,4 +3020,459 @@
   text-shadow:
     0 1px 2px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent),
     0 4px 16px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent);
+}
+
+/* ── Code-drawn wax seal (components/loader/WaxSeal.tsx) ── */
+.env-wax-seal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.env-invite-seal-btn {
+  filter:
+    drop-shadow(0 2px 2px color-mix(in srgb, var(--color-coastal-deep) 35%, transparent))
+    drop-shadow(0 8px 14px color-mix(in srgb, var(--color-coastal-deep) 28%, transparent));
+}
+
+/* Photo backdrop tint — matches the loading screen so the handoff keeps one background */
+.env-invite-screen .env-invite-readability-scrim {
+  background:
+    radial-gradient(70% 40% at 50% 42%, color-mix(in srgb, #D9B66E 12%, transparent) 0%, transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, #4A2E2C 72%, transparent) 0%,
+      color-mix(in srgb, #7A5052 38%, transparent) 26%,
+      color-mix(in srgb, #7A5052 24%, transparent) 52%,
+      color-mix(in srgb, #7A5052 42%, transparent) 74%,
+      color-mix(in srgb, #4A2E2C 82%, transparent) 100%
+    );
+}
+
+/* ==========================================================================
+   "Tangled" purple envelope — royal purple paper, gold hairline edges,
+   gold-and-violet wax seal (public/monogram/sealnew.png), lantern-gold hint.
+   Same palette as the loader (loading-screen-velvet.css). Overrides the
+   --color-envelope-* family from app/globals.css for this screen only.
+   ========================================================================== */
+.env-invite-screen {
+  --env-purple-night: #1C0B2B;
+  --env-purple-deep: #2D1048;
+  --env-purple: #5A2387;
+  --env-purple-lit: #7B3BB0;
+  --env-orchid: #9B4FD1;
+  --env-lilac: #D9BFF2;
+
+  --color-envelope-paper: color-mix(in srgb, var(--env-purple) 86%, var(--env-purple-night));
+  --color-envelope-base: var(--env-purple);
+  --color-envelope-highlight: var(--env-purple-lit);
+  --color-envelope-fold: color-mix(in srgb, var(--env-purple) 70%, var(--env-purple-deep));
+  --color-envelope-shadow: var(--env-purple-deep);
+  --color-envelope-crease: color-mix(in srgb, #E2B95E 85%, transparent);
+
+  --env-gold: #E2B95E;
+  --env-seal-gold: #E2B95E;
+  --env-seal-deep: var(--env-purple-deep);
+  --env-shadow-tint: var(--env-purple-night);
+  --env-border: color-mix(in srgb, #E2B95E 80%, transparent);
+  --env-border-soft: color-mix(in srgb, #E2B95E 55%, transparent);
+  --env-seal-size: clamp(96px, calc(var(--env-width) * 0.28), 150px);
+}
+
+/* Photo backdrop: aubergine → royal purple, with a lavender wash in the middle */
+.env-invite-screen:not(.env-invite-screen--plain) .env-invite-readability-scrim {
+  background:
+    radial-gradient(60% 30% at 50% 50%, color-mix(in srgb, #E2B95E 12%, transparent) 0%, transparent 70%),
+    radial-gradient(90% 35% at 15% 30%, color-mix(in srgb, var(--env-orchid) 22%, transparent) 0%, transparent 70%),
+    radial-gradient(90% 35% at 85% 72%, color-mix(in srgb, #B98BE0 20%, transparent) 0%, transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--env-purple-deep) 70%, transparent) 0%,
+      color-mix(in srgb, var(--env-purple) 42%, transparent) 26%,
+      color-mix(in srgb, var(--env-purple) 34%, transparent) 50%,
+      color-mix(in srgb, var(--env-purple) 42%, transparent) 74%,
+      color-mix(in srgb, var(--env-purple-deep) 78%, transparent) 100%
+    );
+}
+
+/* ---- Realistic paper envelope ------------------------------------------------
+   Matte purple card stock: fine grain, pale fibres and tiny flecks layered over
+   soft daylight shading. No gold rules on the paper — the folds read through
+   shadow and highlight only, like a real envelope. */
+.env-invite-screen {
+  --env-paper-relief: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.24' numOctaves='3' seed='11' stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' surfaceScale='1.1' lighting-color='%23fff' result='l'%3E%3CfeDistantLight azimuth='225' elevation='50'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' result='dark' values='0 0 0 0 .16  0 0 0 0 .05  0 0 0 0 .24  -1.3 0 0 0 .99'/%3E%3CfeColorMatrix in='l' result='lite' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.3 0 0 0 -1.0'/%3E%3CfeMerge%3E%3CfeMergeNode in='dark'/%3E%3CfeMergeNode in='lite'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23p)'/%3E%3C/svg%3E");
+  --env-paper-tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='5' stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' surfaceScale='1.1' lighting-color='%23fff' result='l'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' values='0 0 0 0 .12  0 0 0 0 .04  0 0 0 0 .2  -1.3 0 0 0 1.02'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23g)'/%3E%3C/svg%3E");
+  --env-liner-damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='56' viewBox='0 0 40 56'%3E%3Cg fill='none' stroke='%23E9D8F8' stroke-opacity='.5' stroke-width='.8'%3E%3Cpath d='M20 0C22 12 38 18 40 28C38 38 22 44 20 56M20 0C18 12 2 18 0 28C2 38 18 44 20 56'/%3E%3Cpath d='M20 8C21 16 31 21 32 28C31 35 21 40 20 48C19 40 9 35 8 28C9 21 19 16 20 8Z' stroke-opacity='.2'/%3E%3C/g%3E%3Cg fill='%23E9D8F8' fill-opacity='.55'%3E%3Cg transform='translate(20 28) scale(0.85)'%3E%3Cpath d='M0 -9C3 -6 3 -3 0 0C-3 -3 -3 -6 0 -9Z'/%3E%3Cpath d='M0 9C3 6 3 3 0 0C-3 3 -3 6 0 9Z' fill-opacity='.7'/%3E%3Cpath d='M-7 -2C-4 -4 -1 -2 0 0C-2 1 -5 1 -7 -2Z'/%3E%3Cpath d='M7 -2C4 -4 1 -2 0 0C2 1 5 1 7 -2Z'/%3E%3Ccircle r='1.1' cy='-11.5'/%3E%3C/g%3E%3Cg transform='translate(0 0) scale(0.6)'%3E%3Cpath d='M0 -9C3 -6 3 -3 0 0C-3 -3 -3 -6 0 -9Z'/%3E%3Cpath d='M0 9C3 6 3 3 0 0C-3 3 -3 6 0 9Z' fill-opacity='.7'/%3E%3Cpath d='M-7 -2C-4 -4 -1 -2 0 0C-2 1 -5 1 -7 -2Z'/%3E%3Cpath d='M7 -2C4 -4 1 -2 0 0C2 1 5 1 7 -2Z'/%3E%3Ccircle r='1.1' cy='-11.5'/%3E%3C/g%3E%3Cg transform='translate(40 0) scale(0.6)'%3E%3Cpath d='M0 -9C3 -6 3 -3 0 0C-3 -3 -3 -6 0 -9Z'/%3E%3Cpath d='M0 9C3 6 3 3 0 0C-3 3 -3 6 0 9Z' fill-opacity='.7'/%3E%3Cpath d='M-7 -2C-4 -4 -1 -2 0 0C-2 1 -5 1 -7 -2Z'/%3E%3Cpath d='M7 -2C4 -4 1 -2 0 0C2 1 5 1 7 -2Z'/%3E%3Ccircle r='1.1' cy='-11.5'/%3E%3C/g%3E%3Cg transform='translate(0 56) scale(0.6)'%3E%3Cpath d='M0 -9C3 -6 3 -3 0 0C-3 -3 -3 -6 0 -9Z'/%3E%3Cpath d='M0 9C3 6 3 3 0 0C-3 3 -3 6 0 9Z' fill-opacity='.7'/%3E%3Cpath d='M-7 -2C-4 -4 -1 -2 0 0C-2 1 -5 1 -7 -2Z'/%3E%3Cpath d='M7 -2C4 -4 1 -2 0 0C2 1 5 1 7 -2Z'/%3E%3Ccircle r='1.1' cy='-11.5'/%3E%3C/g%3E%3Cg transform='translate(40 56) scale(0.6)'%3E%3Cpath d='M0 -9C3 -6 3 -3 0 0C-3 -3 -3 -6 0 -9Z'/%3E%3Cpath d='M0 9C3 6 3 3 0 0C-3 3 -3 6 0 9Z' fill-opacity='.7'/%3E%3Cpath d='M-7 -2C-4 -4 -1 -2 0 0C-2 1 -5 1 -7 -2Z'/%3E%3Cpath d='M7 -2C4 -4 1 -2 0 0C2 1 5 1 7 -2Z'/%3E%3Ccircle r='1.1' cy='-11.5'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23F6E2B0' fill-opacity='.6'%3E%3Ccircle cx='0' cy='28' r='1.3'/%3E%3Ccircle cx='40' cy='28' r='1.3'/%3E%3Ccircle cx='20' cy='0' r='1.3'/%3E%3Ccircle cx='20' cy='56' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+  --env-paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .16  0 0 0 0 .62  0 0 0 -1.6 1.05'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23m)'/%3E%3C/svg%3E");
+  /* Paper tones: rich lilac cotton stock, deepening to violet at the edges */
+  --env-paper-lit: #C9A6E6;
+  --env-paper-mid: #B48DD8;
+  --env-paper-low: #9A6FC4;
+  --env-paper-dark: #7C52A8;
+  --env-paper-edge: #5A2C8C;
+  --env-paper-orchid: #B04FC9;
+  /* Dyed-paper depth: violet toward the edges, an orchid blush in one corner */
+  --env-paper-tint:
+    radial-gradient(ellipse 75% 75% at 50% 45%, transparent 55%, color-mix(in srgb, var(--env-paper-edge) 45%, transparent) 100%),
+    radial-gradient(ellipse 45% 45% at 82% 86%, color-mix(in srgb, var(--env-paper-orchid) 22%, transparent) 0%, transparent 100%);
+  /* Liner inside stays deep purple so the damask reads */
+  --env-liner-lit: #5A2C85;
+  --env-liner-deep: #2D1048;
+  --env-paper-texture:
+    var(--env-paper-tooth) 0 0 / 70px 70px,
+    var(--env-paper-relief) 0 0 / 90px 90px,
+    var(--env-paper-mottle) 0 0 / 600px 600px;
+}
+
+.env-invite-screen .env-invite-envelope {
+  border-radius: 6px;
+  filter:
+    drop-shadow(0 2px 3px color-mix(in srgb, var(--env-purple-night) 45%, transparent))
+    drop-shadow(0 18px 30px color-mix(in srgb, var(--env-purple-night) 50%, transparent));
+}
+
+/* Closed front: the four panels of the envelope */
+.env-invite-screen .env-invite-front-closed {
+  border: 0;
+  border-radius: 6px;
+  background:
+    var(--env-paper-texture),
+    var(--env-paper-tint),
+    radial-gradient(ellipse 80% 60% at 25% 15%, color-mix(in srgb, white 12%, transparent) 0%, transparent 60%),
+    linear-gradient(172deg, var(--env-paper-lit) 0%, var(--env-paper-mid) 45%, var(--env-paper-low) 100%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 14%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, black 25%, transparent);
+}
+
+/* Drop the printed inner frame */
+.env-invite-screen .env-invite-front-closed::before,
+.env-invite-screen .env-invite-front-closed::after {
+  display: none;
+}
+
+/* Each panel sits at its own angle to the light */
+.env-invite-screen .env-invite-fold--tl {
+  background: linear-gradient(180deg, color-mix(in srgb, white 8%, transparent) 0%, transparent 55%, color-mix(in srgb, black 10%, transparent) 100%);
+}
+
+.env-invite-screen .env-invite-fold--bl {
+  background: linear-gradient(120deg, color-mix(in srgb, black 16%, transparent) 0%, color-mix(in srgb, black 4%, transparent) 70%);
+}
+
+.env-invite-screen .env-invite-fold--br {
+  background: linear-gradient(240deg, color-mix(in srgb, black 20%, transparent) 0%, color-mix(in srgb, black 6%, transparent) 70%);
+}
+
+.env-invite-screen .env-invite-fold--b {
+  background: linear-gradient(0deg, color-mix(in srgb, black 12%, transparent) 0%, color-mix(in srgb, white 5%, transparent) 100%);
+}
+
+/* Folds: soft cast shadow under the top flap, a light edge, then the crisp crease. No gold. */
+.env-invite-screen .env-invite-envelope .env-invite-creases {
+  filter: none;
+}
+
+.env-invite-screen .env-invite-envelope .env-invite-creases__shadow line {
+  stroke: var(--env-purple-night);
+  stroke-opacity: 0.28;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.env-invite-screen .env-invite-envelope .env-invite-creases__light line {
+  stroke: white;
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}
+
+.env-invite-screen .env-invite-envelope .env-invite-creases__line line {
+  stroke: var(--env-purple-night);
+  stroke-opacity: 0.5;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.env-invite-screen .env-invite-envelope .env-invite-creases__line line.is-flap {
+  stroke-opacity: 0.78;
+  stroke-width: 1.8;
+}
+
+.env-invite-screen .env-invite-flap {
+  background:
+    var(--env-paper-texture),
+    radial-gradient(ellipse 60% 90% at 50% 0%, transparent 50%, color-mix(in srgb, var(--env-paper-edge) 35%, transparent) 100%),
+    linear-gradient(150deg, color-mix(in srgb, white 12%, transparent) 0%, transparent 45%),
+    linear-gradient(175deg, var(--env-paper-lit) 0%, var(--env-paper-mid) 60%, var(--env-paper-low) 100%);
+}
+
+/* Inside of the flap: the patterned liner shows once the flap swings past edge-on */
+.env-invite-flap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(7% 0, 93% 0, 50% 88%);
+  background:
+    var(--env-liner-damask) center top / 30px 42px,
+    radial-gradient(ellipse 70% 90% at 50% 0%, var(--env-liner-lit) 0%, var(--env-liner-deep) 100%);
+  opacity: 0;
+  transition: opacity 0.05s linear 0s;
+  pointer-events: none;
+}
+
+.env-invite-screen[data-phase="flap-open"] .env-invite-flap::before,
+.env-invite-screen[data-phase="rising"] .env-invite-flap::before,
+.env-invite-screen[data-phase="photos"] .env-invite-flap::before,
+.env-invite-screen[data-phase="revealed"] .env-invite-flap::before,
+.env-invite-screen[data-phase="cta"] .env-invite-flap::before {
+  opacity: 1;
+  transition-delay: 0.5s;
+}
+
+/* Back panel (seen inside the open envelope): paper with a luxury damask liner */
+.env-invite-screen .env-invite-back {
+  border: 0;
+  border-radius: 6px;
+  background:
+    var(--env-paper-texture),
+    linear-gradient(180deg, var(--env-paper-low) 0%, var(--env-paper-dark) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, black 20%, transparent);
+}
+
+.env-invite-screen .env-invite-back::before {
+  display: none;
+}
+
+.env-invite-screen .env-invite-back::after {
+  inset: 4% 4% 0;
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, black 30%, transparent) 0%, transparent 18%),
+    var(--env-liner-damask) center top / 30px 42px,
+    radial-gradient(ellipse 80% 70% at 50% 30%, var(--env-liner-lit) 0%, var(--env-liner-deep) 100%);
+  box-shadow: inset 0 2px 6px color-mix(in srgb, black 35%, transparent);
+}
+
+/* Open pocket panels share the same paper */
+.env-invite-screen .env-invite-pocket-front {
+  background:
+    var(--env-paper-texture),
+    var(--env-paper-tint),
+    linear-gradient(180deg, var(--env-paper-lit) 0%, var(--env-paper-mid) 50%, var(--env-paper-low) 100%);
+  box-shadow: inset 0 8px 14px color-mix(in srgb, black 12%, transparent);
+}
+
+.env-invite-screen .env-invite-pocket-left {
+  background:
+    var(--env-paper-texture),
+    linear-gradient(125deg, color-mix(in srgb, black 14%, transparent) 0%, transparent 60%),
+    linear-gradient(160deg, var(--env-paper-mid) 0%, var(--env-paper-low) 100%);
+}
+
+.env-invite-screen .env-invite-pocket-right {
+  background:
+    var(--env-paper-texture),
+    linear-gradient(235deg, color-mix(in srgb, black 18%, transparent) 0%, transparent 60%),
+    linear-gradient(200deg, var(--env-paper-mid) 0%, var(--env-paper-low) 100%);
+}
+
+/* ---- Opening, made physical ------------------------------------------------
+   1. Pressing the seal dents the envelope slightly.
+   2. The flap stays in front of the envelope while it lifts toward you, and only
+      drops behind it once it passes upright (~0.5s into the swing, see
+      FLAP_OPEN_MS in Hero.tsx). Before this it vanished the moment it moved.
+   3. While turning edge-on to the light the flap darkens, then brightens again
+      as its patterned liner faces you.
+   4. The flap casts a shadow onto the inside of the envelope that fades as it
+      rises clear. */
+.env-invite-screen[data-phase="seal-press"] .env-invite-envelope,
+.env-invite-screen[data-phase="seal-break"] .env-invite-envelope {
+  animation: env-seal-dent 0.55s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@keyframes env-seal-dent {
+  0% { transform: none; }
+  32% { transform: translateY(2px) scale(0.994); }
+  100% { transform: none; }
+}
+
+/* While lifting, the flap rides above everything (incl. the pocket's side panels),
+   then tucks behind the envelope once it passes upright. */
+.env-invite-screen[data-phase="flap-open"] .env-invite-flap {
+  animation: env-flap-layer 1.35s linear both;
+}
+
+@keyframes env-flap-layer {
+  0%, 37% { z-index: 45; }
+  38%, 100% { z-index: 1; } /* = --z-flap-open */
+}
+
+.env-invite-screen[data-phase="flap-open"] .env-invite-flap::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--env-purple-night) 20%, transparent) 0%,
+    color-mix(in srgb, var(--env-purple-night) 50%, transparent) 100%
+  );
+  animation: env-flap-shade 1.35s cubic-bezier(0.55, 0.05, 0.35, 1) both;
+}
+
+@keyframes env-flap-shade {
+  0% { opacity: 0; }
+  34% { opacity: 1; }
+  40% { opacity: 0.9; }
+  52% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Shadow of the lifting flap on the liner inside */
+.env-invite-screen .env-invite-back::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 60%;
+  z-index: 1;
+  border-radius: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--env-purple-night) 60%, transparent) 0%, transparent 100%);
+  opacity: 0;
+  transform-origin: top;
+  pointer-events: none;
+}
+
+/* Liner sits under the cast shadow */
+.env-invite-screen .env-invite-back::after {
+  z-index: 0;
+}
+
+.env-invite-screen[data-phase="flap-open"] .env-invite-back::before {
+  display: block;
+  animation: env-flap-cast 1.35s ease-out both;
+}
+
+@keyframes env-flap-cast {
+  0% { opacity: 1; transform: scaleY(1); }
+  55% { opacity: 0.45; transform: scaleY(0.35); }
+  100% { opacity: 0; transform: scaleY(0.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env-invite-screen[data-phase="seal-press"] .env-invite-envelope,
+  .env-invite-screen[data-phase="seal-break"] .env-invite-envelope,
+  .env-invite-screen[data-phase="flap-open"] .env-invite-flap,
+  .env-invite-screen[data-phase="flap-open"] .env-invite-flap::after,
+  .env-invite-screen[data-phase="flap-open"] .env-invite-back::before {
+    animation: none;
+  }
+}
+
+/* Seal: the photographed gold + violet seal, with a lantern glow */
+.env-invite-screen .env-invite-seal-btn {
+  filter:
+    drop-shadow(0 5px 8px color-mix(in srgb, var(--env-purple-night) 60%, transparent))
+    drop-shadow(0 0 14px color-mix(in srgb, var(--env-gold) 35%, transparent));
+  transition: filter 0.3s ease;
+}
+
+.env-invite-screen[data-phase="idle"] .env-invite-seal-btn:hover {
+  filter:
+    drop-shadow(0 5px 8px color-mix(in srgb, var(--env-purple-night) 60%, transparent))
+    drop-shadow(0 0 22px color-mix(in srgb, var(--env-gold) 60%, transparent));
+}
+
+.env-invite-screen[data-phase="idle"] .env-invite-seal-img {
+  animation: env-seal-glow 3.2s ease-in-out infinite;
+}
+
+@keyframes env-seal-glow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+
+.env-invite-screen .env-invite-seal-shard {
+  background: linear-gradient(135deg, #F6E2B0, var(--env-gold) 50%, var(--env-purple) 51%, var(--env-purple-deep));
+}
+
+/* Hint: lantern-gold serif capitals with a gold rule + diamond underneath */
+.env-invite-screen .env-invite-hint {
+  max-height: 4rem;
+}
+
+.env-invite-screen:not(.env-invite-screen--plain) .env-invite-hint {
+  color: #F6E2B0;
+  letter-spacing: 0.12em;
+  text-shadow:
+    0 1px 2px color-mix(in srgb, var(--env-purple-night) 70%, transparent),
+    0 4px 14px color-mix(in srgb, var(--env-purple-night) 50%, transparent);
+}
+
+.env-invite-hint__flourish {
+  position: relative;
+  display: block;
+  width: min(100%, 22rem);
+  height: 10px;
+  margin: 0.55rem auto 0;
+  background:
+    linear-gradient(90deg, transparent, var(--env-gold) 30%, var(--env-gold) 44%, transparent 44%, transparent 56%, var(--env-gold) 56%, var(--env-gold) 70%, transparent)
+    center / 100% 1px no-repeat;
+}
+
+.env-invite-hint__flourish::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--env-gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--env-gold) 70%, transparent);
+}
+
+/* Reveal copy + CTA in the same lantern gold on purple */
+.env-invite-screen:not(.env-invite-screen--plain) .env-invite-days-to-go {
+  color: #F6E2B0;
+}
+
+.env-invite-screen:not(.env-invite-screen--plain) .env-invite-enter-btn {
+  color: #FFF8EE;
+  background: linear-gradient(135deg, var(--env-purple-lit), var(--env-purple) 55%, var(--env-purple-deep));
+  border: 1px solid var(--env-gold);
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--env-purple-deep) 60%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--env-gold) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--env-orchid) 45%, transparent),
+    0 10px 24px color-mix(in srgb, var(--env-purple-night) 45%, transparent);
+  text-shadow: 0 1px 6px color-mix(in srgb, var(--env-purple-night) 60%, transparent);
+}
+
+.env-invite-screen:not(.env-invite-screen--plain) .env-invite-enter-btn:hover {
+  color: var(--env-purple-deep);
+  background: linear-gradient(135deg, #F6E2B0, var(--env-gold));
+}
+
+/* Exit curtains sweep in as purple velvet */
+.env-invite-screen .env-invite-exit-curtain {
+  background: linear-gradient(105deg, var(--env-purple) 0%, var(--env-purple-deep) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env-invite-screen[data-phase="idle"] .env-invite-seal-img {
+    animation: none;
+  }
+}
+
+/* Desktop: the envelope fills the screen, so no rounded corners or drop shadow */
+@media (min-width: 768px) {
+  .env-invite-screen .env-invite-envelope,
+  .env-invite-screen .env-invite-front-closed,
+  .env-invite-screen .env-invite-back {
+    border-radius: 0;
+  }
+
+  .env-invite-screen .env-invite-envelope {
+    filter: none;
+  }
 }

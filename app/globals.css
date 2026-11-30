@@ -69,25 +69,25 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  /* Primary: oxblood red #7A0F1A */
-  --primary: #7A0F1A;
-  --primary-foreground: #FBF9F4;
-  /* Secondary: antique gold #C9A24A */
-  --secondary: #C9A24A;
-  --secondary-foreground: #141012;
+  /* Primary: royal purple #5A2387 */
+  --primary: #5A2387;
+  --primary-foreground: #FDFAFF;
+  /* Secondary: lantern gold #D2A850 */
+  --secondary: #D2A850;
+  --secondary-foreground: #1C0B2B;
   /* Legacy "sage" token — mapped to gold */
-  --sage: #C9A24A;
-  /* Muted/light surfaces: pearl ivory #F4F1EB */
-  --muted: #F4F1EB;
-  --muted-foreground: #141012;
-  /* Accent: antique gold #C9A24A */
-  --accent: #C9A24A;
-  --accent-foreground: #141012;
+  --sage: #D2A850;
+  /* Muted/light surfaces: lavender pearl #F6F1FA */
+  --muted: #F6F1FA;
+  --muted-foreground: #1C0B2B;
+  /* Accent: lantern gold #D2A850 */
+  --accent: #D2A850;
+  --accent-foreground: #1C0B2B;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: #C9A24A;
+  --ring: #D2A850;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -96,22 +96,22 @@
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #7A0F1A;
-  --sidebar-primary-foreground: #FBF9F4;
-  --sidebar-accent: #C9A24A;
-  --sidebar-accent-foreground: #141012;
+  --sidebar-primary: #5A2387;
+  --sidebar-primary-foreground: #FDFAFF;
+  --sidebar-accent: #D2A850;
+  --sidebar-accent-foreground: #1C0B2B;
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: #C9A24A;
+  --sidebar-ring: #D2A850;
 
   /* Decoration tint: the botanical PNGs in /public/deco are painted in sage.
      grayscale + sepia flattens them, then saturate/hue-rotate/brightness land
-     them on antique gold (--color-welcome-gold) while keeping the shading.
+     them on lantern gold (--color-welcome-gold) while keeping the shading.
      Set to "none" to show the original artwork. */
   --deco-filter: grayscale(1) sepia(1) saturate(2.1) hue-rotate(-6deg) brightness(0.86) contrast(1.08);
 
   /* Moving "Silk" backdrop behind the main sections (WebGL — any CSS color).
-     Read at runtime by components/invitation-page.tsx. Deep wine velvet. */
-  --color-silk: #3A0B12;
+     Read at runtime by components/invitation-page.tsx. Deep aubergine velvet. */
+  --color-silk: #2D1048;
 
   /* QR codes (every QR on the site + dashboard): darkest motif color on white.
      Read at runtime by hooks/use-css-color, so any CSS color works here. */
@@ -126,20 +126,20 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.145 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: #7A0F1A;
+  --primary: #5A2387;
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: #C9A24A;
+  --secondary: #D2A850;
   --secondary-foreground: oklch(0.145 0 0);
-  --sage: #C9A24A;
-  --muted: #F4F1EB;
+  --sage: #D2A850;
+  --muted: #F6F1FA;
   --muted-foreground: oklch(0.145 0 0);
-  --accent: #C9A24A;
+  --accent: #D2A850;
   --accent-foreground: oklch(0.145 0 0);
   --destructive: oklch(0.396 0.141 25.723);
   --destructive-foreground: oklch(0.637 0.237 25.331);
   --border: oklch(0.269 0 0);
   --input: oklch(0.269 0 0);
-  --ring: #C9A24A;
+  --ring: #D2A850;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -147,12 +147,12 @@
   --chart-5: oklch(0.645 0.246 16.439);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: #7A0F1A;
+  --sidebar-primary: #5A2387;
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: #C9A24A;
+  --sidebar-accent: #D2A850;
   --sidebar-accent-foreground: oklch(0.145 0 0);
   --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: #C9A24A;
+  --sidebar-ring: #D2A850;
 }
 
 @theme inline {
@@ -162,9 +162,13 @@
 
 /* ==========================================
  *  MOTIF COLORS — DEBUT
- *  Theme:  Regal Grunge Aesthetic
- *  Motif:  Baroque Sun / Moon, Pearls, Red Roses
- *  Colors: Red, Black, Gold, Silver
+ *  Theme:  "Tangled" — an enchanted garden of lanterns
+ *  Motif:  Floating lanterns, lilac blooms, a royal seal
+ *  Colors: Royal purple, Lilac / Lavender, Lantern gold, Pearl
+ *
+ *  Same palette as the loading screen
+ *  (components/loader/loading-screen-velvet.css)
+ *  and the envelope (envelope-invite.css).
  *
  *  CHANGE THE WHOLE SITE FROM HERE.
  *  Token names are kept from the original
@@ -174,61 +178,61 @@
  * ========================================== */
 
 /* ------------------------------------------
- * Background / Paper — pearl & silver
+ * Background / Paper — lavender pearl
  * ------------------------------------------ */
 
- --color-motif-cream: #F4F1EB;
- /* Pearl ivory — main page background */
+ --color-motif-cream: #F6F1FA;
+ /* Lavender pearl — main page background */
 
- --color-motif-yellow: #E4D6AE;
+ --color-motif-yellow: #EAD7A8;
  /* Champagne gold — hairlines, paper texture */
 
- --color-motif-soft: #FBF9F4;
- /* Pearl white — cards, light text on dark */
+ --color-motif-soft: #FDFAFF;
+ /* Pearl white with a lilac breath — cards, light text on dark */
 
 
  /* ------------------------------------------
-  * Red Rose Accents
+  * Purple Accents
   * ------------------------------------------ */
 
- --color-motif-accent: #A3172A;
- /* Rose red — script, flowers, highlights */
+ --color-motif-accent: #7B3BB0;
+ /* Orchid violet — script, flowers, highlights */
 
- --color-motif-deep: #7A0F1A;
- /* Oxblood — hover / active / buttons */
+ --color-motif-deep: #5A2387;
+ /* Royal purple — hover / active / buttons */
 
- --color-motif-medium: #C9A24A;
- /* Antique gold — secondary decoration */
+ --color-motif-medium: #D2A850;
+ /* Lantern gold — secondary decoration */
 
 
  /* ------------------------------------------
-  * Black / Silver (main ink)
+  * Aubergine / Lavender silver (main ink)
   * ------------------------------------------ */
 
- --color-motif-teal: #1A1416;
- /* Regal black — headings, icons, strong text */
+ --color-motif-teal: #2A1340;
+ /* Midnight aubergine — headings, icons, strong text */
 
- --color-motif-teal-medium: #4A3F42;
- /* Smoke charcoal — secondary ink */
+ --color-motif-teal-medium: #5B4670;
+ /* Smoky plum — secondary ink */
 
- --color-motif-teal-light: #C7C9CE;
- /* Silver */
+ --color-motif-teal-light: #CFC3DD;
+ /* Lavender silver */
 
 
  /* ------------------------------------------
-  * Gold / Pearl accent
+  * Gold / Lilac accent
   * ------------------------------------------ */
 
- --color-motif-blush: #E8D6A0;
- /* Pale gold */
+ --color-motif-blush: #EBD9A8;
+ /* Pale lantern gold */
 
 
  /* ------------------------------------------
   * Neutral / Paper
   * ------------------------------------------ */
 
- --color-motif-silver: #E6E6EA;
- /* Pale silver */
+ --color-motif-silver: #ECE4F4;
+ /* Pale lilac */
 
 
  /* ==========================================
@@ -254,25 +258,25 @@
   *  TYPOGRAPHY
   * ========================================== */
 
- /* Main body text — regal black */
- --color-welcome-text: #1A1416;
+ /* Main body text — midnight aubergine */
+ --color-welcome-text: #2A1340;
 
  /* Secondary / softer text */
  --color-welcome-text-soft:
      color-mix(
          in srgb,
-         #1A1416 62%,
+         #2A1340 62%,
          white
      );
 
- /* Small headings — oxblood */
- --color-welcome-heading: #7A0F1A;
+ /* Small headings — royal purple */
+ --color-welcome-heading: #5A2387;
 
- /* Script / romantic accent — rose red */
- --color-welcome-script: #A3172A;
+ /* Script / romantic accent — orchid violet */
+ --color-welcome-script: #7B3BB0;
 
- /* Main hero heading — deepest black */
- --color-welcome-navy: #0E0B0C;
+ /* Main hero heading — deepest aubergine */
+ --color-welcome-navy: #1C0B2B;
 
 
  /* ==========================================
@@ -280,51 +284,51 @@
   * ========================================== */
 
  /* Buttons */
- --color-welcome-green: #7A0F1A;
+ --color-welcome-green: #5A2387;
 
  /* Decorative lines */
- --color-welcome-botanical: #8C7338;
+ --color-welcome-botanical: #9A7A3C;
 
  /* Gold decorative details */
- --color-welcome-gold: #C9A24A;
+ --color-welcome-gold: #D2A850;
 
  /* Pale gold accents */
- --color-welcome-blush: #E8D6A0;
+ --color-welcome-blush: #EBD9A8;
 
 
  /* ==========================================
   *  ADDITIONAL PALETTE (legacy names)
   * ========================================== */
 
- /* Deepest black */
- --color-coastal-deep: #0E0B0C;
+ /* Deepest aubergine */
+ --color-coastal-deep: #1C0B2B;
 
- /* Regal black */
- --color-coastal-teal: #1A1416;
+ /* Midnight aubergine */
+ --color-coastal-teal: #2A1340;
 
- /* Smoke charcoal */
- --color-coastal-soft: #4A3F42;
+ /* Smoky plum */
+ --color-coastal-soft: #5B4670;
 
- /* Silver */
- --color-coastal-light: #C7C9CE;
+ /* Lavender silver */
+ --color-coastal-light: #CFC3DD;
 
- /* Rose red */
- --color-romantic-coral: #A3172A;
+ /* Orchid violet */
+ --color-romantic-coral: #7B3BB0;
 
- /* Oxblood */
- --color-romantic-deep: #7A0F1A;
+ /* Royal purple */
+ --color-romantic-deep: #5A2387;
 
- /* Antique gold */
- --color-romantic-peach: #C9A24A;
+ /* Lantern gold */
+ --color-romantic-peach: #D2A850;
 
  /* Pale gold */
- --color-romantic-blush: #E8D6A0;
+ --color-romantic-blush: #EBD9A8;
 
- /* Silver champagne */
- --color-coastal-sand: #E2DDD0;
+ /* Lilac champagne */
+ --color-coastal-sand: #E6DCEB;
 
- /* Pearl ivory */
- --color-coastal-ivory: #F4F1EB;
+ /* Lavender pearl */
+ --color-coastal-ivory: #F6F1FA;
 
 
  /* ==========================================
@@ -335,7 +339,7 @@
 
  --couple-name-fill: var(--color-motif-deep);
 
- /* mid + accent → a subtle oxblood → rose → gold sheen */
+ /* mid + accent → a subtle royal purple → orchid → gold sheen */
  --couple-name-fill-mid: var(--color-motif-accent);
 
  --couple-name-fill-accent: color-mix(in srgb, var(--color-welcome-gold) 70%, var(--color-motif-deep));
@@ -345,15 +349,15 @@
 
 
  /* ==========================================
-  *  BACKGROUND — PEARL PATTERN
+  *  BACKGROUND — LANTERN PATTERN
   *  Used by every plain-mode section (loader,
   *  envelope, hero, details, entourage, ...)
   *  via components/loader/PlainBubbles.
-  *  Circles read as scattered pearls, gold and
-  *  a hint of rose red. Flat colors only.
+  *  Circles read as floating lanterns: lilac,
+  *  gold and a hint of violet. Flat colors only.
   * ========================================== */
 
- /* Flat base painted behind the circles — pearl silver */
+ /* Flat base painted behind the circles — lavender pearl */
  --color-bg-pattern-base:
      color-mix(
          in srgb,
@@ -361,17 +365,17 @@
          var(--color-motif-cream)
      );
 
- /* Main circles — pearl / silver family */
+ /* Main circles — lilac / lavender family */
  --color-bg-circle-deep: color-mix(in srgb, var(--color-coastal-light) 45%, transparent);
  --color-bg-circle-mid: color-mix(in srgb, var(--color-motif-silver) 70%, transparent);
  --color-bg-circle-light: color-mix(in srgb, white 60%, transparent);
 
- /* Accent circles — gold + rose */
+ /* Accent circles — violet + gold */
  --color-bg-circle-accent-1: color-mix(in srgb, var(--color-romantic-coral) 14%, transparent);
  --color-bg-circle-accent-2: color-mix(in srgb, var(--color-welcome-gold) 28%, transparent);
  --color-bg-circle-accent-3: color-mix(in srgb, var(--color-coastal-sand) 70%, transparent);
 
- /* Rose + gold circles scattered through the pattern */
+ /* Violet + gold circles scattered through the pattern */
  --color-bg-circle-rose: color-mix(in srgb, var(--color-romantic-deep) 16%, transparent);
  --color-bg-circle-peach: color-mix(in srgb, var(--color-romantic-blush) 50%, transparent);
 
@@ -398,9 +402,11 @@
 
 
  /* ==========================================
-  *  ENVELOPE — LUXURY RED FAMILY
+  *  ENVELOPE — ROYAL PURPLE FAMILY
   *  The invitation envelope (components/loader/
   *  envelope-invite.css). Letter inside stays light.
+  *  (The lilac paper look itself lives in
+  *  envelope-invite.css → "Realistic paper envelope".)
   * ========================================== */
 
  /* Main paper */
@@ -438,8 +444,8 @@
          var(--color-coastal-deep)
      );
 
- /* Crease hairlines on the paper — gold */
- --color-envelope-crease: color-mix(in srgb, var(--color-welcome-gold) 30%, transparent);
+ /* Crease hairlines on the paper */
+ --color-envelope-crease: color-mix(in srgb, var(--color-coastal-deep) 30%, transparent);
 
 
  /* ==========================================
@@ -447,40 +453,40 @@
   * ========================================== */
 
  /* Primary CTA */
- --color-primary: #7A0F1A;
+ --color-primary: #5A2387;
 
  /* Primary CTA hover */
- --color-primary-hover: #5C0A13;
+ --color-primary-hover: #3E1766;
 
  /* Romantic CTA */
- --color-romantic: #A3172A;
+ --color-romantic: #7B3BB0;
 
  /* Romantic hover */
- --color-romantic-hover: #7A0F1A;
+ --color-romantic-hover: #5A2387;
 
  /* Soft highlight */
- --color-highlight: #E8D6A0;
+ --color-highlight: #EBD9A8;
 
  /* Section accent */
- --color-section-accent: #C9A24A;
+ --color-section-accent: #D2A850;
 
  /* Light section */
- --color-section-light: #C7C9CE;
+ --color-section-light: #CFC3DD;
 
  /* Card background */
- --color-card: #FBF9F4;
+ --color-card: #FDFAFF;
 
  /* Border */
- --color-border: #E2DDD0;
+ --color-border: #E6DCEB;
 
  /* Dark text */
- --color-text-dark: #0E0B0C;
+ --color-text-dark: #1C0B2B;
 
  /* Muted text */
  --color-text-muted:
      color-mix(
          in srgb,
-         #0E0B0C 60%,
+         #1C0B2B 60%,
          white
      );
 
@@ -525,34 +531,34 @@
  --color-dash-badge-bg: color-mix(in srgb, var(--color-romantic-blush) 55%, white);
  --color-dash-badge-text: color-mix(in srgb, var(--color-romantic-deep) 55%, black);
 
- /* Delete / danger — romantic coral family, darkened for contrast */
- --color-dash-danger: color-mix(in srgb, var(--color-romantic-deep) 45%, #7A2E2E);
- --color-dash-danger-text: color-mix(in srgb, var(--color-romantic-deep) 35%, #6E2A2A);
- --color-dash-danger-soft: color-mix(in srgb, var(--color-romantic-blush) 35%, white);
- --color-dash-danger-softer: color-mix(in srgb, var(--color-romantic-blush) 18%, white);
- --color-dash-danger-border: color-mix(in srgb, var(--color-romantic-blush) 60%, white);
+ /* Delete / danger — stays red so it reads as a warning against the purple */
+ --color-dash-danger: #9B2C3A;
+ --color-dash-danger-text: #7E2230;
+ --color-dash-danger-soft: color-mix(in srgb, #9B2C3A 12%, white);
+ --color-dash-danger-softer: color-mix(in srgb, #9B2C3A 6%, white);
+ --color-dash-danger-border: color-mix(in srgb, #9B2C3A 25%, white);
 
 
  /* ==========================================
   *  COLOR USAGE GUIDE — DEBUT
   * ==========================================
-    REGAL BLACK   #1A1416  (--color-motif-teal)
+    MIDNIGHT AUBERGINE  #2A1340  (--color-motif-teal)
       Headings, icons, navigation, strong text
-    DEEP BLACK    #0E0B0C  (--color-coastal-deep / --color-welcome-navy)
+    DEEPEST AUBERGINE   #1C0B2B  (--color-coastal-deep / --color-welcome-navy)
       Hero name, dark overlays, countdown band, QR codes
-    OXBLOOD       #7A0F1A  (--color-motif-deep)
+    ROYAL PURPLE        #5A2387  (--color-motif-deep)
       Buttons, hover/active states, small emphasis
-    ROSE RED      #A3172A  (--color-motif-accent)
-      Script lines, roses, highlights
-    ANTIQUE GOLD  #C9A24A  (--color-motif-medium / --color-welcome-gold)
-      Ornaments, dividers, seal, baroque sun details
-    PALE GOLD     #E8D6A0  (--color-motif-blush)
+    ORCHID VIOLET       #7B3BB0  (--color-motif-accent)
+      Script lines, flowers, highlights
+    LANTERN GOLD        #D2A850  (--color-motif-medium / --color-welcome-gold)
+      Ornaments, dividers, seal, lantern details
+    PALE GOLD           #EBD9A8  (--color-motif-blush)
       Soft decoration, badges
-    SILVER        #C7C9CE  (--color-motif-teal-light)
-      Pearls, subtle cards, borders
-    PEARL IVORY   #F4F1EB  (--color-motif-cream)
+    LAVENDER SILVER     #CFC3DD  (--color-motif-teal-light)
+      Subtle cards, borders
+    LAVENDER PEARL      #F6F1FA  (--color-motif-cream)
       Page background, large negative space
-    PEARL WHITE   #FBF9F4  (--color-motif-soft)
+    PEARL WHITE         #FDFAFF  (--color-motif-soft)
       Cards, light text on dark sections
  */
 

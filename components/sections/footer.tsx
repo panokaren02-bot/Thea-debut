@@ -1,8 +1,8 @@
 "use client"
 
 import { celebrantName, fillCelebrant } from "@/lib/celebrant"
-import { useState, useEffect, useMemo, type ReactNode } from "react"
-import { motion, useReducedMotion, type Variants } from "motion/react"
+import { useState, useEffect, useMemo, useRef, type ReactNode } from "react"
+import { motion, useReducedMotion, useScroll, type Variants } from "motion/react"
 import localFont from "next/font/local"
 import {
   Instagram,
@@ -19,8 +19,7 @@ import {
   ChevronRight,
 } from "lucide-react"
 import { useSiteConfig } from "@/hooks/use-site-config"
-import { PlainBubbles } from "@/components/loader/PlainBubbles"
-import "@/components/loader/loading-screen.css"
+import { MotifBackground } from "@/components/sections/love-story-motif"
 import "@/components/sections/love-story-red.css"
 import { sectionType } from "@/lib/section-typography"
 import { Cinzel, Lora } from "next/font/google"
@@ -50,9 +49,9 @@ const aboveTheBeyond = localFont({
   variable: "--font-above-beyond",
 })
 
-// Red velvet vibe (same as the sections above): white + gold text on the red circle
-// pattern; the cards are ivory paper with wine headings, gold labels and crimson → wine
-// buttons. Circle + corner colors: components/sections/love-story-red.css (.red-velvet-root)
+// Same look as the sections above: white + gold text on the purple gradient with the
+// shared motif (fixed gold sun-star pattern behind, butterflies above resting on the
+// cards); the cards are ivory paper with purple headings, gold labels and purple buttons.
 // TEAL keeps its template name but is now the wine ink used on the ivory cards.
 const TEAL = "var(--color-motif-deep)"
 const BUTTON = "linear-gradient(180deg, var(--color-motif-accent) 0%, var(--color-motif-deep) 100%)"
@@ -74,7 +73,8 @@ const palette = {
   accent: GOLD_INK,
 } as const
 
-const sectionBg = "color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep))"
+const sectionBg =
+  "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 62%, var(--color-coastal-deep)) 100%)"
 
 const textLift =
   "0 1px 2px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent), 0 2px 14px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent)"
@@ -91,9 +91,6 @@ const onBgLineStyle = {
 const dividerLineStyle = {
   background: "linear-gradient(to right, transparent, var(--color-welcome-gold), transparent)",
 } as const
-
-const CORNER_DECO_CLASS =
-  "red-corner-deco block h-auto w-auto max-w-[130px] sm:max-w-[200px] md:max-w-[260px] lg:max-w-[320px] select-none"
 
 const ct = {
   label: sectionType.label,
@@ -159,14 +156,6 @@ const rise: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
 }
 
-function DecoImg({ src, className }: { src: string; className: string }) {
-  if (!src) return null
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} loading="lazy" decoding="async" alt="" aria-hidden="true" className={className} />
-  )
-}
-
 // The Seasons has no clean glyphs for "&" and digits — show those in Cinzel
 function SpecialCharFont({ text }: { text: string }) {
   return (
@@ -186,7 +175,7 @@ function SpecialCharFont({ text }: { text: string }) {
 
 function FooterCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`relative w-full min-w-0 overflow-hidden rounded-[1.5rem] p-5 sm:p-6 ${className}`} style={cardStyle}>
+    <div data-perch className={`relative w-full min-w-0 overflow-hidden rounded-[1.5rem] p-5 sm:p-6 ${className}`} style={cardStyle}>
       <div className="relative z-[1] min-w-0">{children}</div>
     </div>
   )
@@ -203,8 +192,9 @@ function Label({ children }: { children: ReactNode }) {
 export function Footer() {
   const siteConfig = useSiteConfig()
   const content = siteConfig.footer
-  const { decos } = content
   const reduceMotion = useReducedMotion()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: rootRef, offset: ["start end", "end start"] })
   const year = new Date().getFullYear()
   const ceremonyDate = siteConfig.ceremony.date
 
@@ -313,25 +303,11 @@ export function Footer() {
 
   return (
     <div
-      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-hidden`}
+      ref={rootRef}
+      className={`red-velvet-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full overflow-clip`}
       style={{ background: sectionBg }}
     >
-      {/* Red circle pattern (colors: components/sections/love-story-red.css) */}
-      <PlainBubbles />
-
-      {/* Corner decorations (from site.ts) */}
-      <div className="pointer-events-none absolute left-0 top-0 z-10">
-        <DecoImg src={decos.topLeft} className={CORNER_DECO_CLASS} />
-      </div>
-      <div className="pointer-events-none absolute right-0 top-0 z-10">
-        <DecoImg src={decos.topRight} className={CORNER_DECO_CLASS} />
-      </div>
-      <div className="pointer-events-none absolute bottom-0 left-0 z-10">
-        <DecoImg src={decos.bottomLeft} className={CORNER_DECO_CLASS} />
-      </div>
-      <div className="pointer-events-none absolute bottom-0 right-0 z-10">
-        <DecoImg src={decos.bottomRight} className={CORNER_DECO_CLASS} />
-      </div>
+      <MotifBackground progress={scrollYProgress} animate={!reduceMotion} rootRef={rootRef} />
 
       <footer className="relative z-20 pt-14 pb-10 sm:pt-16 sm:pb-12 md:pt-20 md:pb-14">
         {/* Header: monogram + celebrant */}
@@ -343,7 +319,7 @@ export function Footer() {
           viewport={{ once: true, amount: 0.3 }}
         >
           {content.showMonogram && monogram ? (
-            // The monogram artwork as-is (original colors, no tint) with a soft drop shadow
+            // The monogram tinted solid white, with a soft drop shadow
             // eslint-disable-next-line @next/next/no-img-element
             <motion.img
               variants={rise}
@@ -352,13 +328,9 @@ export function Footer() {
               loading="lazy"
               decoding="async"
               className="block h-32 w-32 select-none object-contain sm:h-40 sm:w-40 md:h-48 md:w-48"
-              style={{ filter: "drop-shadow(0 4px 14px color-mix(in srgb, var(--color-coastal-deep) 55%, transparent))" }}
+              style={{ filter: "brightness(0) invert(1) drop-shadow(0 4px 14px color-mix(in srgb, var(--color-coastal-deep) 55%, transparent))" }}
             />
-          ) : (
-            <motion.div variants={rise}>
-              <DecoImg src={decos.headerOrnament} className="mx-auto block h-auto w-28 select-none sm:w-36" />
-            </motion.div>
-          )}
+          ) : null}
 
           <motion.h2
             variants={rise}
@@ -386,12 +358,6 @@ export function Footer() {
               {ceremonyDate}
             </motion.p>
           ) : null}
-
-          <motion.div variants={rise} className="mt-4 flex items-center justify-center gap-2" aria-hidden>
-            <span className="h-px w-12 sm:w-20" style={{ background: "linear-gradient(to right, transparent, var(--color-welcome-gold))" }} />
-            <span className="h-1.5 w-1.5 rotate-45" style={{ background: GOLD }} />
-            <span className="h-px w-12 sm:w-20" style={{ background: "linear-gradient(to left, transparent, var(--color-welcome-gold))" }} />
-          </motion.div>
         </motion.div>
 
         <div className="relative z-10 mx-auto flex max-w-6xl min-w-0 flex-col px-4 @container/footer sm:px-6 md:px-8">

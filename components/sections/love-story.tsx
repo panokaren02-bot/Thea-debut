@@ -1,15 +1,14 @@
 "use client"
 
 import { celebrantName } from "@/lib/celebrant"
-import React, { useMemo } from "react"
+import React, { useMemo, useRef } from "react"
 import localFont from "next/font/local"
-import { motion, useReducedMotion } from "motion/react"
+import { motion, useReducedMotion, useScroll } from "motion/react"
 import { StorySection } from "@/components/StorySection"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { siteConfig as defaultSiteConfig } from "@/content/site"
-import { PlainBubbles } from "@/components/loader/PlainBubbles"
-import "@/components/loader/loading-screen.css"
+import { LoveStoryMotifBackground } from "./love-story-motif"
 import "./love-story-red.css"
 
 const theSeasons = localFont({
@@ -26,10 +25,11 @@ const aboveTheBeyond = localFont({
 
 const revealEase = [0.22, 1, 0.36, 1] as const
 
-// Section background: deep wine under a red circle pattern (PlainBubbles, recolored in love-story-red.css)
-const sectionBg = "color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep))"
+// Section base color; the motif layers (gold pattern behind, butterflies above) sit on top
+const sectionBg =
+  "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 62%, var(--color-coastal-deep)) 100%)"
 
-// Dark lift so light text stays readable over the red circles
+// Soft dark lift so light text stays crisp on the purple
 const onBgGlow =
   "0 1px 2px color-mix(in srgb, var(--color-coastal-deep) 60%, transparent), 0 2px 14px color-mix(in srgb, var(--color-coastal-deep) 45%, transparent)"
 const WHITE = "#fff"
@@ -37,22 +37,6 @@ const GOLD = "var(--color-welcome-gold)"
 
 function formatStoryParagraph(paragraph: string, celebrant: string): string {
   return paragraph.split("{celebrant}").join(celebrant)
-}
-
-function OrnamentalDivider() {
-  return (
-    <div className="flex items-center justify-center gap-1.5">
-      <span
-        className="h-px w-6 sm:w-10"
-        style={{ background: "linear-gradient(to right, transparent, var(--color-welcome-gold))" }}
-      />
-      <span className="h-1 w-1 rotate-45 sm:h-1.5 sm:w-1.5" style={{ background: GOLD }} aria-hidden />
-      <span
-        className="h-px w-6 sm:w-10"
-        style={{ background: "linear-gradient(to left, transparent, var(--color-welcome-gold))" }}
-      />
-    </div>
-  )
 }
 
 function LoveStoryTitle({
@@ -98,48 +82,6 @@ function LoveStoryTitle({
   )
 }
 
-const CORNER_ANIM_CLASS = {
-  topLeft: "invite-section-corner-img--animated invite-section-corner-img--tl",
-  topRight: "invite-section-corner-img--animated invite-section-corner-img--tr",
-  bottomLeft: "invite-section-corner-img--animated invite-section-corner-img--bl",
-  bottomRight: "invite-section-corner-img--animated invite-section-corner-img--br",
-} as const
-
-function SectionCornerDecos({
-  cornerDecos,
-}: {
-  cornerDecos: (typeof defaultSiteConfig.loadingScreen)["cornerDecos"]
-}) {
-  const corners = [
-    { src: cornerDecos.topLeft, className: "left-0 top-0", anim: CORNER_ANIM_CLASS.topLeft },
-    { src: cornerDecos.topRight, className: "right-0 top-0", anim: CORNER_ANIM_CLASS.topRight },
-    {
-      src: cornerDecos.bottomLeft,
-      className: "left-0 bottom-0",
-      anim: CORNER_ANIM_CLASS.bottomLeft,
-    },
-    {
-      src: cornerDecos.bottomRight,
-      className: "right-0 bottom-0",
-      anim: CORNER_ANIM_CLASS.bottomRight,
-    },
-  ] as const
-
-  return (
-    <div className="invite-section-corners" aria-hidden="true">
-      {corners.map(({ src, className, anim }) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={src}
-          src={src}
-          alt=""
-          className={`invite-section-corner-img absolute ${className} ${anim}`}
-        />
-      ))}
-    </div>
-  )
-}
-
 function chapterTextFromParagraphs(paragraphs: readonly string[], celebrant: string) {
   return (
     <>
@@ -162,9 +104,10 @@ export function LoveStory() {
   const loading = siteConfig.loadingScreen ?? defaultSiteConfig.loadingScreen
   const loveStory = siteConfig.loveStory ?? defaultSiteConfig.loveStory
   const isPlain = loading.display === "plain"
-  const cornerDecos =
-    loading.cornerDecos ?? defaultSiteConfig.loadingScreen.cornerDecos
   const reduceMotion = useReducedMotion()
+  const rootRef = useRef<HTMLDivElement>(null)
+  // 0 when the section's top hits the bottom of the screen, 1 when its end leaves the top
+  const { scrollYProgress } = useScroll({ target: rootRef, offset: ["start end", "end start"] })
 
   const celebrant = celebrantName(siteConfig)
 
@@ -172,18 +115,15 @@ export function LoveStory() {
     () => loveStory.chapters ?? defaultSiteConfig.loveStory.chapters,
     [loveStory.chapters],
   )
-  const eucalyptusDecos =
-    loveStory.eucalyptusDecos ?? defaultSiteConfig.loveStory.eucalyptusDecos
 
   return (
     <div
       id="love-story"
-      className={`love-story-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative min-h-screen w-full overflow-x-hidden`}
+      ref={rootRef}
+      className={`love-story-root ${theSeasons.variable} ${aboveTheBeyond.variable} relative min-h-screen w-full overflow-x-clip`}
       style={{ background: sectionBg }}
     >
-      {/* Same circle pattern as the other sections */}
-      <PlainBubbles />
-      <SectionCornerDecos cornerDecos={cornerDecos} />
+      <LoveStoryMotifBackground progress={scrollYProgress} animate={!reduceMotion} rootRef={rootRef} />
 
       <header
         className="relative z-20 px-4 pb-6 pt-8 text-center sm:px-6 sm:pb-4 sm:pt-10 md:px-8 md:pt-12"
@@ -195,7 +135,6 @@ export function LoveStory() {
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.75, ease: revealEase }}
         >
-          <OrnamentalDivider />
           <LoveStoryTitle title={loveStory.title} subtitle={loveStory.subtitle} />
         </motion.div>
       </header>
@@ -212,7 +151,6 @@ export function LoveStory() {
           chapterIndex={index}
           isFirst={index === 0}
           isLast={index === chapters.length - 1}
-          eucalyptusDecos={isPlain ? eucalyptusDecos : undefined}
           chapterLabelText={loveStory.chapterLabel}
           surface={isPlain ? "solid" : "pattern"}
         />
@@ -228,8 +166,7 @@ export function LoveStory() {
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.75, delay: 0.08, ease: revealEase }}
         >
-          <OrnamentalDivider />
-          <blockquote className="mt-5 sm:mt-6">
+          <blockquote>
             <p
               className={`font-goudy-italic ${sectionType.textRelaxed} italic leading-relaxed`}
               style={{ color: WHITE, textShadow: onBgGlow }}
@@ -243,14 +180,6 @@ export function LoveStory() {
               — {loveStory.closingCitation}
             </footer>
           </blockquote>
-          {isPlain && eucalyptusDecos.sectionBottom ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={eucalyptusDecos.sectionBottom}
-              alt=""
-              className="love-story-footer-euc mx-auto mt-8 sm:mt-10"
-            />
-          ) : null}
         </motion.div>
       </footer>
     </div>
