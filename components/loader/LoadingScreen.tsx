@@ -439,6 +439,13 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, onFade
           </h2>
         </div>
 
+        {/* Celebrant's full name under the title (site.ts → CELEBRANT.fullName) */}
+        {siteConfig.celebrant?.fullName ? (
+          <p className="ls-fullname ls-reveal" style={revealDelay(500, 520)}>
+            {siteConfig.celebrant.fullName}
+          </p>
+        ) : null}
+
         {plainInvite.lineBelow && (
           <p className="loading-screen__plain-line ls-reveal" style={revealDelay(550, 650)}>
             {plainInvite.lineBelow}

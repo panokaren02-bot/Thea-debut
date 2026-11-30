@@ -355,6 +355,25 @@
   margin-bottom: clamp(1.75rem, 5vh, 2.75rem);
 }
 
+/* Celebrant's full name, small and tracked under the big title */
+.loading-screen.ls-velvet .ls-fullname {
+  flex: 0 0 auto;
+  margin: 0.35rem auto 0.6rem;
+  padding: 0 1.25rem;
+  max-width: 100%;
+  text-align: center;
+  font-family: var(--lv-display);
+  font-size: clamp(0.8rem, 3.6vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: #fff;
+  text-shadow:
+    0 1px 2px rgb(20 8 30 / 75%),
+    0 2px 12px rgb(20 8 30 / 55%);
+}
+
 /* The celebrant's name — the big poster title */
 .loading-screen.ls-velvet .loading-screen__std-names-slot {
   flex: 0 0 auto;
