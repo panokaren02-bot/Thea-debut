@@ -89,7 +89,7 @@ const EVENT = {
   theme: "Tangled",
   motif: "Floating lanterns, a golden sun, wildflowers", // ⚠ check
   colors: "Pastels, Lavender & Gold",
-  themeSong: { title: "Goth", artist: "Sidewalks and Skeletons" },
+  themeSong: { title: "I See the Light", artist: "Mandy Moore & Zachary Levi" },
 }
 
 // ── Date & times ────────────────────────────────────────────────────────────
@@ -251,10 +251,10 @@ const DISPLAY_MODE = "photos" as "photos" | "plain"
 
 // ── Shared images ───────────────────────────────────────────────────────────
 const BRAND = {
-  monogram: "/monogram/monogram.png", // baroque sun + moon "Y" (tinted per section)
+  monogram: "/monogram/newMonogram.png", // baroque sun + moon "Y" (tinted per section)
   // Name lettering image (loader, envelope, proposals). "" = name in script text
   nameImage: "",
-  seal: "/monogram/sealnew.png", // envelope wax seal
+  seal: "/monogram/newseal.png", // envelope wax seal
   // Theme song — drop the MP3 into /public/background_music with this exact name
   backgroundMusic: "/background_music/I See The Light (From Tangled ).mp3",
 }
@@ -1434,19 +1434,19 @@ export const siteConfig = {
   playlist: {
     eyebrow: "Now Playing",
     title: "My Theme Song",
-    script: "the soundtrack to eighteen",
-    subtitle: "Every story has a song. This is the one I chose to carry me into eighteen — press play and let it set the mood.",
+    script: "at last I see the light",
+    subtitle: "Every princess has a song that feels like hers. This is mine — the moment the lanterns rise and everything finally feels clear. Press play and float into the night with me.",
     // Shown on the player card: small label (artist), big title (song), then the note
-    cardEyebrow: `Theme song · ${EVENT.themeSong.artist}`,
+    cardEyebrow: `From Tangled · ${EVENT.themeSong.artist}`,
     playlistName: EVENT.themeSong.title,
     cardNote:
-      "Dreamy, a little dark, and impossible to forget — just like the night I've been dreaming of. Play it on your way to the party and you'll arrive already in the mood.",
+      "Soft, golden and full of wonder — just like the night I've been dreaming of. Play it on your way to the party and arrive with a little lantern light in your heart.",
     buttonText: "Play on Spotify",
     // Photo printed on the spinning CD label
     discImage: PHOTO(2),
     // Leave any path "" to hide that decoration
     decos: { ...CORNER_DECOS, headerOrnament: DECOR.headerOrnament },
-    // ⚠ check — Spotify link for "Goth" by Sidewalks and Skeletons (track, playlist or album links all work)
+    // ⚠ check — Spotify link for "I See the Light" (track, playlist or album links all work)
     embedUrl: "https://open.spotify.com/embed/playlist/5jpPj8DOVgyjOj5pLEQ9Ru?utm_source=generator&si=4b8ed92ba5d64ebb",
     spotifyUrl: "https://open.spotify.com/playlist/5jpPj8DOVgyjOj5pLEQ9Ru",
   },
