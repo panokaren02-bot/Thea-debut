@@ -1,6 +1,6 @@
 import type React from "react"
 
-// Script titles like "Thea XVIII": the name stays in script, standalone Roman
+// Script titles like "Althea XVIII": the name stays in script, standalone Roman
 // numerals render upright in the serif face (pass its className), on the same baseline.
 export function withRomanNumerals(text: string, serifClassName: string): React.ReactNode {
   return text.split(/\b([IVXLCDM]{2,})\b/).map((part, i) =>

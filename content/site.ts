@@ -77,7 +77,7 @@ export type AttireColor = string | { name: string; hex: string }
 // ── The celebrant ───────────────────────────────────────────────────────────
 const CELEBRANT = {
   fullName: "Althea Marie L. Sison",
-  nickname: "Thea", // used everywhere as {celebrant}
+  nickname: "Althea", // used everywhere as {celebrant}
   age: "18",
   ageWords: "Eighteen",
   title: "Debutante", // "The Debutante"
@@ -96,9 +96,9 @@ const EVENT = {
 const EVENT_DATE = "December 13, 2026" // e.g. "June 5, 2027"
 const EVENT_DAY = "Sunday"
 const TIMES = {
-  guestArrival: "4:30 PM", // ingress of guests (Event Details + reminders) ⚠ check
-  program: "5:00 PM", // program proper — the countdown counts down to this
-  end: "10:30 PM", // ⚠ check — not in the brief
+  guestArrival: "5:00 PM", // doors open (Event Details + reminders)
+  program: "6:00 PM", // program proper — the countdown counts down to this
+  end: "10:00 PM",
 }
 
 // ── Venue ───────────────────────────────────────────────────────────────────
@@ -156,7 +156,7 @@ const RSVP = {
   coordinator: "{celebrant}'s family", // {celebrant} → nickname
   phone: "to be announced",
 }
-const HASHTAGS = ["#TheaTurns18", "#TheaTangledAtEighteen"] // ⚠ check
+const HASHTAGS = ["#AltheaTurns18", "#AltheaTangledAtEighteen"] // ⚠ check
 
 // ── Attire guide (Event Details → Attire Guidelines) ────────────────────────
 // SHOW = which cards to display AND their order, top to bottom. Examples:
@@ -256,11 +256,11 @@ const BRAND = {
   nameImage: "",
   seal: "/monogram/sealnew.png", // envelope wax seal
   // Theme song — drop the MP3 into /public/background_music with this exact name
-  backgroundMusic: "/background_music/Sidewalks and Skeletons - GOTH (Lyrics) (1).mp3", // ⚠ check — file not added yet
+  backgroundMusic: "/background_music/I See The Light (From Tangled ).mp3",
 }
 
 // Celebrant photos used in "photos" mode (loader, envelope, hero, reminders,
-// snap & share, closing) — Thea's debut shoot in /public/mobile-background.
+// snap & share, closing) — Althea's debut shoot in /public/mobile-background.
 // The /gallery page reads every file in /public/mobile-background and /public/desktop-background.
 const CELEBRANT_PHOTOS = Array.from(
   { length: 22 },
@@ -727,7 +727,7 @@ export const siteConfig = {
           variant: "soft" as "accent" | "soft",
           showPalette: false,
           paragraphs: [
-            "Doors open at {guestsTime}. Please arrive on time so you can find your seat and settle in before the program begins at {ceremonyTime}.",
+            "Doors open at {guestsTime}. Please be on time — the program starts at {ceremonyTime}.",
           ],
         },
         {
@@ -743,21 +743,28 @@ export const siteConfig = {
           variant: "soft" as "accent" | "soft",
           showPalette: false,
           paragraphs: [
-            "Stay for the after glow from 10:00 PM until midnight — the night ends at {endTime}.",
+            "Stay and celebrate with us until the very end — the night ends at {endTime}.",
           ],
         },
       ],
     },
   },
-  // Program flow (components/sections/wedding-timeline.tsx) — from the client brief
+  // Program flow (components/sections/wedding-timeline.tsx)
   weddingTimeline: {
-    kicker: "December 13 · 4:30 PM until 10:30 PM",
+    kicker: "December 13 · Doors open at 5:00 PM",
     title: "Program",
     subtitle: "the night unfolds",
     description:
-      "From the first welcome to the final farewell, here is how we will spend this magical night together.",
+      "Three moments to mark on your calendar — and plenty more we're keeping under wraps.",
     quote: "She is clothed in strength and dignity, and she laughs without fear of the future.",
     quoteCitation: "Proverbs 31:25",
+    // Teaser block under the timeline ("" title hides it)
+    teaser: {
+      eyebrow: "And that's only the beginning",
+      title: "Surprises All Night",
+      text: "We've kept a few secrets up our sleeves — moments you won't see coming and memories you'll want to be part of. Stay till the very end, keep your phone charged, and be ready for anything.",
+      script: "be part of the magic",
+    },
     // Optional corner decorations — leave "" to hide
     decos: {
       topLeft: "",
@@ -776,93 +783,33 @@ export const siteConfig = {
     events: [
       {
         show: true,
-        time: "4:30 – 5:00 PM",
-        title: "Ingress of Guests",
-        description: "",
+        time: "5:30 PM",
+        title: "Cocktails",
+        description:
+          "Sip, mingle and say hello. Grab a drink, find your friends and strike a pose before the lights go down.",
         location: "",
         image: "/debut-timeline/message.png",
-        icon: "arrival" as TimelineIconName,
+        icon: "cocktail" as TimelineIconName,
       },
       {
         show: true,
-        time: "5:00 – 5:30 PM",
-        title: "Welcoming & Introduction of the Debutante",
-        description: "",
-        location: "",
-        image: "/debut-timeline/welcome-remarks.png",
-        icon: "sun" as TimelineIconName,
-      },
-      {
-        show: true,
-        time: "5:30 – 5:45 PM",
-        title: "Performance",
-        description: "",
-        location: "",
-        image: "/debut-timeline/debutant-speech.png",
-        icon: "music" as TimelineIconName,
-      },
-      {
-        show: true,
-        time: "5:45 – 5:55 PM",
-        title: "Pre-Debut Video",
-        description: "",
-        location: "",
-        image: "/debut-timeline/Processional.png",
-        icon: "video" as TimelineIconName,
-      },
-      {
-        show: true,
-        time: "5:55 – 6:00 PM",
-        title: "Entrance of the Debutante",
-        description: "",
+        time: "6:00 PM",
+        title: "The Program Begins",
+        description:
+          "The lights dim and our debutante makes her grand entrance — followed by the 18 Roses, the 18 Cheers and the moments she's been dreaming of.",
         location: "",
         image: "/debut-timeline/assembly.png",
         icon: "crown" as TimelineIconName,
       },
       {
         show: true,
-        time: "6:00 – 6:30 PM",
-        title: "18 Roses · 18 Cheers",
-        description: "",
-        location: "",
-        image: "/debut-timeline/18roses-candle-lighting.png",
-        icon: "rose" as TimelineIconName,
-      },
-      {
-        show: true,
-        time: "6:30 – 6:40 PM",
-        title: "Blowing of Candle & Toast",
-        description: "",
-        location: "",
-        image: "/debut-timeline/Invocation.png",
-        icon: "candle" as TimelineIconName,
-      },
-      {
-        show: true,
-        time: "6:40 – 7:30 PM",
-        title: "Food & Socializing",
-        description: "",
+        time: "7:30 PM",
+        title: "Dinner",
+        description:
+          "A feast fit for a princess. Take your seat, enjoy good food and even better company — the night is far from over.",
         location: "",
         image: "/debut-timeline/dinner.png",
         icon: "dinner" as TimelineIconName,
-      },
-      {
-        show: true,
-        time: "7:30 – 9:30 PM",
-        title: "After Glow",
-        description: "",
-        location: "",
-        image: "/debut-timeline/dance-party.png",
-        icon: "dance" as TimelineIconName,
-      },
-      {
-        show: true,
-        time: "9:30 – 10:30 PM",
-        title: "Egress",
-        description: "",
-        location: "",
-        image: "/debut-timeline/end-program.png",
-        icon: "moon" as TimelineIconName,
       },
     ],
   },
@@ -872,7 +819,7 @@ export const siteConfig = {
   entourage: {
     // ⚠ Shown on request while googleAPI.entourage still points to the template's
     // sheet — it lists a previous client's wedding party (Parents of the Groom/Bride,
-    // Best Man, …). Swap in Thea's own sheet before sharing the invitation.
+    // Best Man, …). Swap in Althea's own sheet before sharing the invitation.
     show: true,
     eyebrow: "My Eighteen",
     title: "The Entourage",

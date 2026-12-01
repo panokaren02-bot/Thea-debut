@@ -125,10 +125,50 @@
         "policyHash": "sha256:00b63b2f746eb8b9095bbd5e1dbae4ddd74fd92a6740b72f59f4069fbfda4737"
       },
       "hash": "sha256:bccaab5ef3c9f59fe5de83c98c17cb8169c6803d04da170d9153df3704a28426"
+    },
+    {
+      "payload": {
+        "receiptId": "sha256:4c061e145e2323bb965de27a0cd989e071b94f589f53b6e200a6d79c87e0bdd5",
+        "previousReceiptHash": "sha256:bccaab5ef3c9f59fe5de83c98c17cb8169c6803d04da170d9153df3704a28426",
+        "sequence": 3,
+        "issuedAt": 1796056110765,
+        "request": {
+          "identity": {
+            "id": "legacy-cli",
+            "type": "legacy"
+          },
+          "action": {
+            "type": "mcp.tool.call",
+            "resource": "hooks_intelligence_verified-ingest",
+            "tool": "hooks_intelligence_verified-ingest",
+            "server": "ruflo",
+            "network": false,
+            "destructive": false
+          },
+          "context": {
+            "metadata": {
+              "inputDigest": "sha256:b72ed13cb525af2592de7b88e763277fa14592edc468666510c59a8cf02dd505"
+            },
+            "now": 1796056110765
+          },
+          "requestId": "9641acda-075c-49cf-a3a0-011afd511da1"
+        },
+        "decision": {
+          "requestId": "9641acda-075c-49cf-a3a0-011afd511da1",
+          "outcome": "allowed",
+          "enforcedOutcome": "allowed",
+          "mode": "legacy",
+          "reason": "legacy-default-allow",
+          "matchedRules": [],
+          "obligations": []
+        },
+        "policyHash": "sha256:00b63b2f746eb8b9095bbd5e1dbae4ddd74fd92a6740b72f59f4069fbfda4737"
+      },
+      "hash": "sha256:a1f2b24bd2cf74d0b0563077dd6458ff60d16d0b9b3f8bce0dde7741bb8a0746"
     }
   ],
   "migratedAt": 1795988936998,
   "migratedFrom": "pre-ADR-324; capabilities=.swarm/memory.db",
-  "ledgerLength": 3,
-  "ledgerHead": "sha256:bccaab5ef3c9f59fe5de83c98c17cb8169c6803d04da170d9153df3704a28426"
+  "ledgerLength": 4,
+  "ledgerHead": "sha256:a1f2b24bd2cf74d0b0563077dd6458ff60d16d0b9b3f8bce0dde7741bb8a0746"
 }

@@ -262,6 +262,46 @@ export function WeddingTimeline() {
         </div>
       </div>
 
+      {content.teaser?.title ? (
+        <motion.div
+          className="relative z-20 mx-auto mt-10 max-w-xl px-4 text-center sm:mt-12 md:mt-14"
+          initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.9, ease: entryEase }}
+        >
+          <div className="mb-4 sm:mb-5">
+            <OutsideDivider />
+          </div>
+          <p
+            className={`${cinzel.className} ${timelineType.label} font-semibold uppercase tracking-[0.22em]`}
+            style={{ color: PALE, textShadow }}
+          >
+            {content.teaser.eyebrow}
+          </p>
+          <h3
+            className={`${theSeasons.className} mt-2 text-[1.6rem] uppercase leading-tight tracking-[0.08em] sm:text-[2rem] md:text-[2.35rem]`}
+            style={{ color: IVORY, textShadow: titleShadow }}
+          >
+            <SpecialCharFont text={content.teaser.title} />
+          </h3>
+          <p
+            className={`${lora.className} ${timelineType.textRelaxed} mt-3 font-medium sm:mt-4`}
+            style={{ color: CREAM, textShadow }}
+          >
+            {content.teaser.text}
+          </p>
+          {content.teaser.script ? (
+            <p
+              className={`${aboveTheBeyond.className} mt-3 text-[1.35rem] leading-none sm:mt-4 sm:text-[1.75rem]`}
+              style={{ color: GOLD, textShadow: titleShadow }}
+            >
+              {content.teaser.script}
+            </p>
+          ) : null}
+        </motion.div>
+      ) : null}
+
       {content.quote ? (
         <div className="relative z-20 mx-auto mt-8 max-w-xl px-3 text-center sm:mt-10 md:mt-12">
           <div className="mb-5 flex items-center justify-center sm:mb-6">
