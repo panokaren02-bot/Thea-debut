@@ -1,7 +1,7 @@
 "use client"
 
 import { Section } from "@/components/section"
-import { Fragment, useState, useEffect, useRef, type ReactNode } from "react"
+import { useState, useEffect, useRef, type ReactNode } from "react"
 import { useQrColors } from "@/hooks/use-css-color"
 import { QRCodeSVG } from "qrcode.react"
 import { useSiteConfig } from "@/hooks/use-site-config"
@@ -353,7 +353,15 @@ function highlightPhrase(text: string, phrase?: string): ReactNode {
   )
 }
 
-function AttirePaletteGroup({ label, description }: { label: string; description: ReactNode }) {
+function AttirePaletteGroup({
+  label,
+  description,
+  image,
+}: {
+  label: string
+  description: ReactNode
+  image?: string
+}) {
   const showLabel = label.trim().length > 0
   return (
     <div className="space-y-2 sm:space-y-2.5">
@@ -365,6 +373,17 @@ function AttirePaletteGroup({ label, description }: { label: string; description
           {label}
         </p>
       ) : null}
+      {image ? (
+        // Transparent outfit lineup; width/height are placeholders, h-auto keeps its real shape
+        <Image
+          src={image}
+          alt={showLabel ? `${label} attire guide` : "Attire guide"}
+          width={2000}
+          height={700}
+          className="mx-auto h-auto w-full object-contain"
+          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 80vw, 1024px"
+        />
+      ) : null}
       <p className={`font-goudy-italic ${ct.body} px-1 text-center leading-relaxed whitespace-pre-line`} style={{ color: C.body }}>
         {description}
       </p>
@@ -374,12 +393,14 @@ function AttirePaletteGroup({ label, description }: { label: string; description
 
 function AttireCard({
   title,
+  dressCode,
   image,
   alt,
   children,
   belowImage,
 }: {
   title: string
+  dressCode?: string
   image?: string
   alt: string
   children: ReactNode
@@ -399,6 +420,28 @@ function AttireCard({
         style={cardStyle}
       >
         <div className="px-4 pt-6 pb-2 sm:px-5 sm:pt-8">
+          {dressCode ? (
+            <div className="mb-4 flex flex-col items-center sm:mb-5">
+              <p
+                className={`${cinzel.className} ${ct.labelSm} font-semibold uppercase tracking-[0.24em]`}
+                style={{ color: C.label }}
+              >
+                Dress Code
+              </p>
+              <p
+                className={`${theSeasons.className} mt-1.5 rounded-full border px-5 py-1.5 text-lg uppercase tracking-[0.16em] sm:px-7 sm:py-2 sm:text-2xl md:text-3xl`}
+                style={{
+                  color: C.heading,
+                  borderColor: "color-mix(in srgb, var(--color-welcome-gold) 65%, transparent)",
+                  background:
+                    "linear-gradient(180deg, color-mix(in srgb, var(--color-welcome-gold) 14%, transparent), color-mix(in srgb, var(--color-welcome-gold) 28%, transparent))",
+                }}
+              >
+                <SpecialCharFont text={dressCode} />
+              </p>
+              <FadeRule className="mt-4 sm:mt-5" />
+            </div>
+          ) : null}
           <h4
             className={`${cinzel.className} ${ct.attireCardTitle} text-center uppercase tracking-[0.22em] font-semibold leading-tight`}
             style={{ color: C.heading }}
@@ -946,31 +989,31 @@ export function Details() {
                 <AttireCard
                   key={group.id}
                   title={group.title}
+                  dressCode={group.dressCode}
                   image={group.image}
                   alt={`${group.title} attire guide`}
-                  belowImage={
-                    hasPalette ? (
-                      <DressCodePaletteHeader
-                        title={attire.paletteTitle}
-                        subtitle={attire.paletteSubtitle}
-                        guideTitle={attire.colorGuideTitle}
-                        guideNote={attire.colorGuideNote}
-                      />
-                    ) : null
-                  }
                 >
                   <div className="grid grid-cols-1 gap-5 sm:gap-6">
-                    {halves.map((half, i) => (
-                      <Fragment key={half.label}>
-                        {/* Palette sits between the two halves (or after the only one) */}
-                        {hasPalette && i === 1 ? <DressCodePaletteSwatches palette={palette} /> : null}
-                        <AttirePaletteGroup
-                          label={half.label}
-                          description={highlightPhrase(half.details, half.highlight)}
-                        />
-                      </Fragment>
+                    {halves.map((half) => (
+                      <AttirePaletteGroup
+                        key={half.label}
+                        label={half.label}
+                        description={highlightPhrase(half.details, half.highlight)}
+                        image={half.image}
+                      />
                     ))}
-                    {hasPalette && halves.length < 2 ? <DressCodePaletteSwatches palette={palette} /> : null}
+                    {/* Palette (header + swatches) closes the card, below the outfits */}
+                    {hasPalette ? (
+                      <div>
+                        <DressCodePaletteHeader
+                          title={attire.paletteTitle}
+                          subtitle={attire.paletteSubtitle}
+                          guideTitle={attire.colorGuideTitle}
+                          guideNote={attire.colorGuideNote}
+                        />
+                        <DressCodePaletteSwatches palette={palette} />
+                      </div>
+                    ) : null}
                   </div>
                 </AttireCard>
               )

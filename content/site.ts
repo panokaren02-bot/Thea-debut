@@ -164,14 +164,16 @@ const HASHTAGS = ["#AltheaTurns18", "#AltheaTangledAtEighteen"] // ⚠ check
 //   ["entourage", "guests"]               entourage (18 Roses etc.) + guests
 //   []                                    hide the whole attire guide
 // Each card: fill in only what you need — anything left "" or [] is hidden.
+//   dressCode: shown at the very top of the card, e.g. "Semi-Formal" ("" = hidden)
 //   image:     illustration path in /public ("" = no image)
 //   palette:   colors for this card — "#9CAF88" or { name: "Sage", hex: "#9CAF88" }
 //   ladies / gentlemen:
 //     label:     e.g. "Ladies", "Gentlemen" — leave "" to hide the heading (good for one inclusive blurb)
 //     details:   the dress code text ("" hides this half of the card)
 //     highlight: phrase inside details shown bold + underlined ("" for none)
+//     image:     outfit illustration for this half in /public ("" = none)
 // Brief: Tangled theme for the debutante; pastel colors for the guests
-// Guest palette (matches /public/Details/attire.png)
+// Guest palette (matches the outfits in /public/Details/ladies.png + gentlemen.png)
 const DRESS_CODE_PALETTE: AttireColor[] = [
   { name: "Soft White", hex: "#FFF8F2" },
   { name: "Pale Yellow", hex: "#FCE8C8" },
@@ -185,50 +187,58 @@ const ATTIRE = {
 
   sponsors: {
     title: "Family",
+    dressCode: "",
     image: "",
     palette: [] as AttireColor[],
     ladies: {
       label: "Ladies",
       details: "Formal gowns or cocktail dresses in soft pastel shades.",
       highlight: "Formal Gowns",
+      image: "",
     },
     gentlemen: {
       label: "Gentlemen",
       details: "Barong or suit with a pastel accent.",
       highlight: "Barong or suit",
+      image: "",
     },
   },
 
   entourage: {
     title: "18 Roses · Treasures · Cheers",
+    dressCode: "",
     image: "",
     palette: [] as AttireColor[],
     ladies: {
       label: "Ladies",
       details: "Formal dresses in pastel colors — short length is welcome.",
       highlight: "Formal Dresses",
+      image: "",
     },
     gentlemen: {
       label: "Gentlemen",
       details: "Suit or long-sleeved dress shirt in a pastel tone with tailored slacks.",
       highlight: "Suit",
+      image: "",
     },
   },
 
   guests: {
     title: "Guests",
-    image: "/Details/attire.png", // guest attire guide: gowns + suits in the palette colors
+    dressCode: "Semi-Formal",
+    image: "", // no attire guide image
     palette: DRESS_CODE_PALETTE,
     ladies: {
-      label: "",
-      details:
-        "Please dress in soft pastel colors. Formal gowns and dresses for the ladies; suits or a dress shirt with slacks for the gentlemen.\n\nChoose from soft white, pale yellow, muted pink, sage green, or pastel blue — the gentle colors of a garden in bloom.",
-      highlight: "pastel colors",
+      label: "Ladies",
+      details: "Semi-formal dresses, or a blouse with trousers, in any of the palette colors.",
+      highlight: "",
+      image: "/Details/ladies.png",
     },
     gentlemen: {
-      label: "",
-      details: "",
+      label: "Gentlemen",
+      details: "Semi-formal polo, dress shirt, or light blazer with slacks, in any of the palette colors.",
       highlight: "",
+      image: "/Details/gentlemen.png",
     },
   },
 }
@@ -695,7 +705,7 @@ export const siteConfig = {
     attire: {
       title: "Attire Guidelines",
       description:
-        "Soft pastels, in whatever silhouette feels like you — dresses, pants, suits, and separates are all welcome.",
+        "Semi-formal outfits in pastel colors — no need to be overly formal.",
       paletteTitle: "Dress Code Palette",
       paletteSubtitle: "Pastel Colors",
       colorGuideTitle: "Color Guide",
@@ -719,7 +729,7 @@ export const siteConfig = {
           variant: "accent" as "accent" | "soft",
           showPalette: true,
           paragraphs: [
-            "Please wear pastel colors. Dresses, gowns, suits, slacks, or separates are all welcome — pants or a dress, your choice. Short lengths are welcome.",
+            "Semi-formal outfits in pastel colors — no need to be overly formal.",
           ],
         },
         {
@@ -1068,7 +1078,7 @@ export const siteConfig = {
       {
         question: "What should I wear?",
         answer:
-          "Soft pastels from our palette — see the [Attire Guide](#details) for photos:\n\n• Soft white, pale yellow, muted pink, sage green, or pastel blue\n• Ladies: formal gowns or dresses\n• Gentlemen: a suit, or a dress shirt with slacks",
+          "Semi-formal outfits in pastel colors — no need to be overly formal. See the [Attire Guidelines](#details):\n\n• Soft white, pale yellow, muted pink, sage green, or pastel blue",
       },
       {
         question: "What time should I arrive?",

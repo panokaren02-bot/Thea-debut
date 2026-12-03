@@ -1,1 +1,2 @@
 {"v":1,"endedAt":1796054704947,"reason":"other","totalUsd":13.785212,"byAgent":{"main":13.785212},"byTool":{"Bash":12.561235,"Write":0.460456,"(model)":0.41854,"Read":0.27211,"Edit":0.072871},"refusals":0,"budget":null}
+{"v":1,"endedAt":1796105789092,"reason":"other","totalUsd":2.049935,"byAgent":{"main":2.049935},"byTool":{"Bash":1.091649,"(model)":0.889532,"Edit":0.068754},"refusals":0,"budget":null}

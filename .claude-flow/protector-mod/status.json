@@ -3,15 +3,15 @@
   "version": 1,
   "name": "protector",
   "modVersion": "0.1.1",
-  "mode": "learn",
+  "mode": "notify",
   "guard": true,
-  "calls": 18,
+  "calls": 27,
   "blocked": 0,
-  "startedAt": 1796097499769,
-  "startedMs": 1796097499769,
-  "updatedAt": 1796105316179,
-  "updatedMs": 1796105316179,
-  "summary": "Project Anatole · learn · 0 open alerts · 0 blocked · baseline learning 89%",
+  "startedAt": 1796303284283,
+  "startedMs": 1796303284283,
+  "updatedAt": 1796308476825,
+  "updatedMs": 1796308476825,
+  "summary": "Project Anatole · notify · 0 open alerts · 0 blocked · baseline mature",
   "alerts": {
     "open": 0,
     "critical": 0,
@@ -21,10 +21,10 @@
     "total": 0
   },
   "baseline": {
-    "state": "learning",
-    "maturity": 89,
-    "events": 191,
-    "sessions": 3,
+    "state": "mature",
+    "maturity": 100,
+    "events": 218,
+    "sessions": 4,
     "firstSeenAt": 1796042398082
   },
   "rules": {

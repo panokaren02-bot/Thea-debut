@@ -78,14 +78,15 @@ const palette = {
 const SECTION_TITLE_CLASS = `${theSeasons.className} text-[0.65rem] sm:text-[0.78rem] md:text-[0.9rem] tracking-[0.08em] sm:tracking-[0.12em] md:tracking-[0.14em] uppercase leading-tight`
 
 const nameStyle: React.CSSProperties = {
-  fontSize: "clamp(0.62rem, min(2vw, 4.8cqi), 0.98rem)",
+  fontSize: "clamp(0.72rem, min(2.4vw, 5.4cqi), 1.08rem)",
   lineHeight: 1.2,
-  letterSpacing: "0.02em",
+  letterSpacing: "0.03em",
 }
 
 const roleTitleStyle: React.CSSProperties = {
-  fontSize: "clamp(0.5rem, min(1.55vw, 3.5cqi), 0.68rem)",
-  lineHeight: 1.1,
+  fontSize: "clamp(0.6rem, min(1.8vw, 4cqi), 0.78rem)",
+  lineHeight: 1.15,
+  letterSpacing: "0.06em",
 }
 
 const ROMAN_NUMERAL = /^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV)$/i
@@ -110,6 +111,40 @@ function toDisplayName(value: string) {
         .join("-"),
     )
     .join(" ")
+}
+
+// Names: shown in ALL CAPS (single spaces)
+function toUpperName(value: string) {
+  return value.trim().replace(/\s+/g, " ").toUpperCase()
+}
+
+// The Seasons has no clean glyphs for symbols / digits — render every non-letter
+// character (".", "-", "'", "&", digits, …) in Cinzel; "+" becomes a † (of blessed memory).
+function NameText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/([^\p{L}\s]+)/u).map((part, index) => {
+        if (!part) return null
+        if (index % 2 === 0) return <React.Fragment key={index}>{part}</React.Fragment>
+        if (part.includes("+")) {
+          return (
+            <span
+              key={index}
+              className={`${cinzel.className} relative -top-[0.08em] mx-[0.1em] inline-block font-normal not-italic tracking-normal`}
+              aria-label="of blessed memory"
+            >
+              {part.replace(/\+/g, "†")}
+            </span>
+          )
+        }
+        return (
+          <span key={index} className={`${cinzel.className} font-normal not-italic tracking-normal`}>
+            {part}
+          </span>
+        )
+      })}
+    </>
+  )
 }
 
 function MixedFontText({
@@ -624,11 +659,14 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
       align === "right" ? "items-end" : align === "left" ? "items-start" : "items-center"
     const textAlign =
       align === "right" ? "text-right" : align === "left" ? "text-left" : "text-center"
-    const displayName = toDisplayName(member.name)
-    const displayRole = member.roleTitle ? toDisplayName(member.roleTitle) : ""
+    const displayName = toUpperName(member.name)
+    // "Friend&classmate" → "Friend & Classmate" (spaced symbols read clearly in small type)
+    const displayRole = member.roleTitle
+      ? toDisplayName(member.roleTitle.replace(/\s*([&+\/])\s*/g, " $1 "))
+      : ""
     return (
       <div
-        className={`relative flex flex-col ${containerAlign} justify-center py-1 sm:py-1.5 min-w-0 w-full max-w-full group/item transition-all duration-300`}
+        className={`relative flex flex-col ${containerAlign} justify-center py-0.5 sm:py-1 min-w-0 w-full max-w-full group/item transition-all duration-300`}
       >
         <div
           className="absolute inset-0 opacity-0 group-hover/item:opacity-100 transition-opacity duration-300 rounded-md"
@@ -640,30 +678,22 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
             ...nameStyle,
             ...(featured
               ? {
-                  fontSize: "clamp(0.68rem, min(2.1vw, 5.2cqi), 1.05rem)",
+                  fontSize: "clamp(0.8rem, min(2.6vw, 5.8cqi), 1.15rem)",
                 }
               : {}),
             color: NAVY,
           }}
           title={displayName.replace(/\+/g, "†")}
         >
-          {displayName ? (
-            <MixedFontText
-              text={displayName}
-              specialClassName="font-goudy-italic tracking-normal"
-            />
-          ) : null}
+          {displayName ? <NameText text={displayName} /> : null}
         </p>
         {showRole && displayRole && (
           <p
-            className={`${theSeasons.className} relative mt-0.5 ${textAlign} max-w-full break-words`}
+            className={`${theSeasons.className} relative mt-px ${textAlign} max-w-full break-words`}
             style={{ ...roleTitleStyle, color: SCRIPT }}
             title={displayRole}
           >
-            <MixedFontText
-              text={displayRole}
-              specialClassName="font-goudy-italic tracking-normal"
-            />
+            <NameText text={displayRole} />
           </p>
         )}
       </div>
@@ -709,7 +739,7 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
         <div className="mb-2 sm:mb-2.5 md:mb-3">
           <SectionTitle>{singleTitle}</SectionTitle>
           <div
-            className={`grid grid-cols-2 gap-x-1.5 sm:gap-x-3 md:gap-x-5 gap-y-1 sm:gap-y-1.5 ${centerContent ? "max-w-3xl mx-auto" : ""}`}
+            className={`grid grid-cols-2 gap-x-3 sm:gap-x-5 md:gap-x-6 gap-y-0.5 sm:gap-y-1 ${centerContent ? "max-w-3xl mx-auto" : ""}`}
           >
             {children}
           </div>
@@ -719,7 +749,7 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
 
     return (
       <div className="mb-2 sm:mb-2.5 md:mb-3">
-        <div className="grid grid-cols-2 gap-x-1.5 sm:gap-x-3 md:gap-x-5 mb-2 sm:mb-2.5 md:mb-3">
+        <div className="grid grid-cols-2 gap-x-3 sm:gap-x-5 md:gap-x-6 mb-2 sm:mb-2.5 md:mb-3">
           {leftTitle && (
             <SectionTitle align="right" className="pr-0.5 sm:pr-1">
               {leftTitle}
@@ -732,7 +762,7 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
           )}
         </div>
         <div
-          className={`grid grid-cols-2 gap-x-1.5 sm:gap-x-3 md:gap-x-5 gap-y-1 sm:gap-y-1.5 ${centerContent ? "max-w-3xl mx-auto" : ""}`}
+          className={`grid grid-cols-2 gap-x-3 sm:gap-x-5 md:gap-x-6 gap-y-0.5 sm:gap-y-1 ${centerContent ? "max-w-3xl mx-auto" : ""}`}
         >
           {children}
         </div>
@@ -796,7 +826,7 @@ export function Entourage({ sponsorsList }: { sponsorsList?: SponsorsList } = {}
               aria-hidden
             />
 
-            <div className="relative z-20 px-5 pb-10 pt-[22%] sm:px-8 sm:pb-12 md:px-12 md:pb-14 lg:px-14">
+            <div className="relative z-20 px-3 pb-10 pt-[22%] sm:px-8 sm:pb-12 md:px-12 md:pb-14 lg:px-14">
             {isLoading ? (
               <div className="flex items-center justify-center py-24 sm:py-28 md:py-32">
                 <div className="text-center">
