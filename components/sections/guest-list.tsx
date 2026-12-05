@@ -4,12 +4,10 @@ import { celebrantName } from "@/lib/celebrant"
 import { useState, useEffect, useMemo, useRef, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import {
-  Search,
   CheckCircle,
   XCircle,
   AlertCircle,
   User,
-  Mail,
   MessageSquare,
   RefreshCw,
   X,
@@ -17,7 +15,6 @@ import {
   Sparkles,
   Phone,
   ShieldCheck,
-  UserPlus,
   Users,
   ChevronRight,
   ChevronLeft,
@@ -27,8 +24,6 @@ import { Cinzel } from "next/font/google"
 import localFont from "next/font/local"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { modalTitleSize, sectionType, welcomeTitleSize } from "@/lib/section-typography"
-import { fetchUntilReady, isAbortError } from "@/lib/fetch-until-ready"
-import { fetchInvitationList, invalidateInvitationData, readCachedInvitationList } from "@/lib/invitation-data"
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -57,8 +52,6 @@ const IVORY = "var(--color-motif-soft)"
 const PAPER =
   "radial-gradient(120% 50% at 50% 0%, color-mix(in srgb, white 70%, transparent) 0%, transparent 60%), linear-gradient(180deg, var(--color-motif-soft) 0%, var(--color-motif-cream) 100%)"
 const DEEP_GRADIENT = "linear-gradient(180deg, var(--color-motif-accent) 0%, var(--color-motif-deep) 100%)"
-const SAGE_GRADIENT = "linear-gradient(180deg, var(--color-motif-deep) 0%, color-mix(in srgb, var(--color-motif-deep) 70%, var(--color-coastal-deep)) 100%)"
-const GOLD = "var(--color-welcome-gold)"
 const GOLD_INK = "color-mix(in srgb, var(--color-welcome-gold) 78%, var(--color-motif-deep))"
 const HAIRLINE = "color-mix(in srgb, var(--color-welcome-gold) 45%, transparent)"
 const TEAL_SOFT = "color-mix(in srgb, var(--color-motif-deep) 65%, transparent)"
@@ -111,53 +104,8 @@ const noticeStyle = {
 } as const
 
 // "Hello {name}" → string with values, or React nodes when a value is a node
-function fill(template: string, values: Record<string, React.ReactNode>): React.ReactNode {
-  const parts = template.split(/(\{[a-zA-Z]+\})/)
-  return parts.map((part, i) => {
-    const key = part.match(/^\{([a-zA-Z]+)\}$/)?.[1]
-    return key && key in values ? <span key={i}>{values[key]}</span> : part
-  })
-}
-
 function fillText(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{([a-zA-Z]+)\}/g, (m, k) => (k in values ? String(values[k]) : m))
-}
-
-function HighlightedName({ name, query }: { name: string; query: string }) {
-  const trimmed = query.trim()
-  if (!trimmed) return <>{name}</>
-
-  const lowerName = name.toLowerCase()
-  const lowerQuery = trimmed.toLowerCase()
-  const index = lowerName.indexOf(lowerQuery)
-  if (index === -1) return <>{name}</>
-
-  return (
-    <>
-      {name.slice(0, index)}
-      <span className="font-semibold" style={{ color: BUTTON, background: "color-mix(in srgb, var(--color-motif-deep) 14%, transparent)" }}>
-        {name.slice(index, index + trimmed.length)}
-      </span>
-      {name.slice(index + trimmed.length)}
-    </>
-  )
-}
-
-interface ApiGuest {
-  id: string | number
-  name: string
-  role: string
-  email: string
-  contact: string
-  message: string
-  allowedGuests: number
-  companions: Array<{ name: string; relationship: string }>
-  tableNumber: string
-  isVip: boolean
-  status: string
-  addedBy: string
-  createdAt: string
-  updatedAt: string
 }
 
 interface Guest {
@@ -173,28 +121,6 @@ interface Guest {
   Companions?: Array<{ name: string; relationship: string }>
 }
 
-function mapApiGuests(data: ApiGuest[]): Guest[] {
-  return data
-    .filter((guest) => guest.name && guest.name.trim() !== "")
-    .map((guest) => ({
-      id: guest.id,
-      Name: guest.name,
-      Email: guest.email || "",
-      Phone: guest.contact || "",
-      RSVP: guest.status === "confirmed" ? "Yes" : guest.status === "declined" ? "No" : "",
-      Guest: guest.allowedGuests?.toString() || "1",
-      Message: guest.message || "",
-      Status: guest.status || "pending",
-      AllowedGuests: guest.allowedGuests || 1,
-      Companions: Array.isArray(guest.companions) ? guest.companions : [],
-    }))
-}
-
-async function loadGuestsFromApi(signal?: AbortSignal, reload = false): Promise<Guest[]> {
-  const data = await fetchInvitationList<ApiGuest>("/api/guests", { signal, reload })
-  return mapApiGuests(data)
-}
-
 export function GuestList() {
   const siteConfig = useSiteConfig()
   // {celebrant} anywhere in the RSVP wording → the celebrant's nickname
@@ -202,21 +128,12 @@ export function GuestList() {
     const name = JSON.stringify(celebrantName(siteConfig)).slice(1, -1)
     return JSON.parse(JSON.stringify(siteConfig.rsvp).split("{celebrant}").join(name)) as typeof siteConfig.rsvp
   }, [siteConfig])
-  const [guests, setGuests] = useState<Guest[]>([])
-  const [filteredGuests, setFilteredGuests] = useState<Guest[]>([])
-  const [searchQuery, setSearchQuery] = useState("")
   const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [isFetchingGuests, setIsFetchingGuests] = useState(true)
-  const [guestsLoadFailed, setGuestsLoadFailed] = useState(false)
-  const guestsLoadRef = useRef<AbortController | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [requestSuccess, setRequestSuccess] = useState<string | null>(null)
   const [showModal, setShowModal] = useState(false)
-  const [showSearchModal, setShowSearchModal] = useState(false)
   const [hasResponded, setHasResponded] = useState(false)
-  const [showRequestModal, setShowRequestModal] = useState(false)
 
   // Form state
   const [formData, setFormData] = useState({
@@ -232,16 +149,6 @@ export function GuestList() {
   // Companion state
   const [companions, setCompanions] = useState<Array<{ name: string; relationship: string }>>([])
 
-  // Request form state
-  const [requestFormData, setRequestFormData] = useState({
-    Name: "",
-    Email: "",
-    Phone: "",
-    Guest: "1",
-    Message: "",
-  })
-
-  const searchRef = useRef<HTMLDivElement>(null)
   const phoneInputRef = useRef<HTMLInputElement>(null)
   const [isMounted, setIsMounted] = useState(false)
   const [showPhoneAlert, setShowPhoneAlert] = useState(false)
@@ -251,29 +158,12 @@ export function GuestList() {
     setIsMounted(true)
   }, [])
 
-  useEffect(() => {
-    if (!showSearchModal) return
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !showModal && !showRequestModal) {
-        setShowSearchModal(false)
-      }
-    }
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    window.addEventListener("keydown", onKey)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener("keydown", onKey)
-    }
-  }, [showSearchModal, showModal, showRequestModal])
-
   // Update companions array based on allowedGuests when a guest is selected
   useEffect(() => {
     if (selectedGuest && formData.RSVP === "Yes") {
-      const allowedGuests = selectedGuest.AllowedGuests || 1
-      const companionCount = Math.max(0, allowedGuests - 1) // Main guest + companions
+      const maxGuests = selectedGuest.AllowedGuests || 1
+      const chosen = Math.min(maxGuests, Math.max(1, parseInt(formData.Guest) || 1))
+      const companionCount = Math.max(0, chosen - 1) // Main guest + companions
       
       setCompanions((prev) => {
         // If we have existing companions from the selected guest, use them as base
@@ -297,141 +187,28 @@ export function GuestList() {
       // Clear companions if not attending or no guest selected
       setCompanions([])
     }
-  }, [selectedGuest, formData.RSVP])
+  }, [selectedGuest, formData.RSVP, formData.Guest])
 
-  // Load guests: show the last known list instantly, then refresh with bounded retries
-  const loadGuests = async ({ reload = false } = {}) => {
-    guestsLoadRef.current?.abort()
-    const controller = new AbortController()
-    guestsLoadRef.current = controller
-
-    const cached = readCachedInvitationList<ApiGuest>("/api/guests")
-    const cachedGuests = cached ? mapApiGuests(cached) : []
-    if (cachedGuests.length > 0) {
-      setGuests(cachedGuests)
-    }
-    setIsFetchingGuests(cachedGuests.length === 0)
-    setGuestsLoadFailed(false)
-
-    try {
-      const mappedGuests = await fetchUntilReady({
-        signal: controller.signal,
-        load: (signal) => loadGuestsFromApi(signal, reload),
-        isReady: (list) => list.length > 0,
-        maxAttempts: 4,
-        maxDelayMs: 3000,
-      })
-      setGuests(mappedGuests)
-    } catch (error) {
-      if (isAbortError(error)) return
-      console.error("Error fetching guests:", error)
-      if (cachedGuests.length === 0) setGuestsLoadFailed(true)
-    } finally {
-      if (guestsLoadRef.current === controller) {
-        guestsLoadRef.current = null
-        setIsFetchingGuests(false)
-      }
-    }
-  }
-
-  useEffect(() => {
-    void loadGuests()
-    return () => guestsLoadRef.current?.abort()
-  }, [])
-
-  // Opening the search after a failed load tries again automatically
-  useEffect(() => {
-    if (showSearchModal && guestsLoadFailed && !isFetchingGuests) {
-      void loadGuests({ reload: true })
-    }
-  }, [showSearchModal])
-
-  // Filter guests based on search query with real-time auto-suggestion
-  // Shows suggestions for ANY letter typed (even just 1 character)
-  // Matches names that START with OR CONTAIN the typed letters (case-insensitive)
-  // Results automatically narrow down as more letters are typed
-  useEffect(() => {
-    // Don't show suggestions if search is empty
-    if (!searchQuery.trim()) {
-      setFilteredGuests([])
-      return
-    }
-
-    // Convert search query to lowercase for case-insensitive matching
-    const query = searchQuery.toLowerCase().trim()
-    
-    // Filter guests where name contains the search query anywhere in the name
-    // This includes both:
-    // - Names that START with the query (e.g., "Ro" matches "Rolando")
-    // - Names that CONTAIN the query (e.g., "ro" matches "Aaron")
-    const filtered = guests.filter((guest) => {
-      // Safety check: ensure guest.Name exists and is not empty
-      if (!guest.Name || guest.Name.trim() === "") {
-        return false
-      }
-      
-      const guestName = guest.Name.toLowerCase()
-      return guestName.includes(query)
+  // Open a blank RSVP form — anyone can respond, no guest-list lookup
+  const maxGuests = Math.max(1, copy.form.maxGuests || 1)
+  const openRsvp = () => {
+    setSelectedGuest({
+      id: "",
+      Name: "",
+      Email: "",
+      Phone: "",
+      RSVP: "",
+      Guest: "1",
+      Message: "",
+      Status: "pending",
+      AllowedGuests: maxGuests,
+      Companions: [],
     })
-
-    // Sort results to prioritize names that START with the query
-    // This provides a better user experience
-    const sorted = filtered.sort((a, b) => {
-      const aName = a.Name.toLowerCase()
-      const bName = b.Name.toLowerCase()
-      const aStarts = aName.startsWith(query)
-      const bStarts = bName.startsWith(query)
-      
-      // If one starts with query and other doesn't, prioritize the one that starts
-      if (aStarts && !bStarts) return -1
-      if (!aStarts && bStarts) return 1
-      
-      // Otherwise maintain alphabetical order
-      return aName.localeCompare(bName)
-    })
-
-    setFilteredGuests(sorted)
-  }, [searchQuery, guests])
-
-  const fetchGuests = async () => {
-    try {
-      invalidateInvitationData("/api/guests")
-      const mappedGuests = await loadGuestsFromApi(undefined, true)
-      if (mappedGuests.length > 0) {
-        setGuests(mappedGuests)
-      }
-    } catch (error) {
-      console.error("Error fetching guests:", error)
-    }
-  }
-
-  const handleSearchSelect = (guest: Guest) => {
-    setSelectedGuest(guest)
-    setSearchQuery(guest.Name)
-    
-    // Set form data with existing guest info
-    setFormData({
-      Name: guest.Name,
-      Email: guest.Email && guest.Email !== "Pending" && guest.Email !== "" ? guest.Email : "",
-      Phone: guest.Phone || "",
-      RSVP: guest.RSVP || "",
-      Guest: guest.Guest && guest.Guest !== "" ? guest.Guest : "1",
-      Message: guest.Message || "",
-      Status: guest.Status || "pending",
-    })
-    
-    // Load existing companions if available
-    if (guest.Companions && guest.Companions.length > 0) {
-      setCompanions(guest.Companions)
-    } else {
-      setCompanions([])
-    }
-    
-    // Check if guest has already responded (status is confirmed or declined)
-    setHasResponded(!!(guest.Status && (guest.Status === "confirmed" || guest.Status === "declined")))
-    
+    setFormData({ Name: "", Email: "", Phone: "", RSVP: "", Guest: "1", Message: "", Status: "pending" })
+    setCompanions([])
     setCompanionStep(0)
-    setShowSearchModal(false)
+    setHasResponded(false)
+    setError(null)
     setShowModal(true)
   }
 
@@ -444,6 +221,12 @@ export function GuestList() {
 
   const handleSubmitRSVP = async () => {
     if (!selectedGuest) return
+
+    if (!formData.Name.trim()) {
+      setError(copy.messages.nameRequired)
+      setTimeout(() => setError(null), 5000)
+      return
+    }
 
     if (!formData.RSVP) {
       setError(copy.messages.selectAttendance)
@@ -461,25 +244,28 @@ export function GuestList() {
     setError(null)
     setSuccess(null)
 
-    const guestCount = formData.RSVP === "Yes" ? selectedGuest.AllowedGuests.toString() : "0"
+    const maxGuests = selectedGuest.AllowedGuests || 1
+    const guestCount =
+      formData.RSVP === "Yes"
+        ? String(Math.min(maxGuests, Math.max(1, parseInt(formData.Guest) || 1)))
+        : "0"
     const status = formData.RSVP === "Yes" ? "confirmed" : formData.RSVP === "No" ? "declined" : "pending"
 
     try {
       const response = await fetch("/api/guests", {
-        method: "PUT",
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         signal: AbortSignal.timeout(30_000),
         body: JSON.stringify({
-          id: String(selectedGuest.id),
-          name: formData.Name,
-          email: formData.Email || "Pending",
+          name: formData.Name.trim(),
+          email: formData.Email.trim(),
           contact: formData.Phone.trim(),
           status: status,
-          allowedGuests: parseInt(guestCount),
-          message: formData.Message || "",
-          companions: companions,
+          allowedGuests: parseInt(guestCount) || 1,
+          message: formData.Message.trim(),
+          companions: companions.filter((c) => c.name.trim() !== ""),
         }),
       })
 
@@ -509,17 +295,18 @@ export function GuestList() {
       prev
         ? {
             ...prev,
+            Name: formData.Name.trim(),
+            AllowedGuests: formData.RSVP === "Yes" ? parseInt(guestCount) : prev.AllowedGuests,
             Email: formData.Email,
             Phone: formData.Phone.trim(),
             RSVP: formData.RSVP,
-            Message: formData.Message || "",
+            Message: formData.Message.trim(),
             Status: status,
             Companions: companions,
           }
         : prev,
     )
     window.dispatchEvent(new Event("rsvpUpdated"))
-    void fetchGuests()
     setIsLoading(false)
   }
 
@@ -529,7 +316,6 @@ export function GuestList() {
   const handleCloseModal = () => {
     setShowModal(false)
     setSelectedGuest(null)
-    setSearchQuery("")
     setFormData({ Name: "", Email: "", Phone: "", RSVP: "", Guest: "1", Message: "", Status: "pending" })
     setCompanions([])
     setCompanionStep(0)
@@ -555,63 +341,6 @@ export function GuestList() {
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [showPhoneAlert])
-
-  const handleSubmitRequest = async () => {
-    if (!requestFormData.Name) {
-      setError(copy.messages.nameRequired)
-      setTimeout(() => setError(null), 5000)
-      return
-    }
-
-    setIsLoading(true)
-    setError(null)
-    setRequestSuccess(null)
-
-    try {
-      // Submit to guest-requests API
-      const response = await fetch("/api/guest-requests", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          Name: requestFormData.Name,
-          Email: requestFormData.Email || "",
-          Phone: requestFormData.Phone || "",
-          RSVP: "",
-          Guest: requestFormData.Guest || "1",
-          Message: requestFormData.Message || "",
-        }),
-      })
-
-      if (!response.ok) {
-        throw new Error("Failed to submit request")
-      }
-
-      setRequestSuccess(copy.messages.requestSubmitted)
-      
-      // Close modal and reset after showing success
-      setTimeout(() => {
-        setShowRequestModal(false)
-        setRequestFormData({ Name: "", Email: "", Phone: "", Guest: "1", Message: "" })
-        setSearchQuery("")
-        setRequestSuccess(null)
-      }, 3000)
-    } catch (error) {
-      console.error("Error submitting request:", error)
-      setError(copy.messages.requestFailed)
-      setTimeout(() => setError(null), 5000)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const handleCloseRequestModal = () => {
-    setShowRequestModal(false)
-    setRequestFormData({ Name: "", Email: "", Phone: "", Guest: "1", Message: "" })
-    setError(null)
-    setRequestSuccess(null)
-  }
 
   return (
     <div
@@ -701,10 +430,7 @@ export function GuestList() {
 
         <button
           type="button"
-          onClick={() => {
-            setSearchQuery("")
-            setShowSearchModal(true)
-          }}
+          onClick={openRsvp}
           className={`${cinzel.className} ${sectionType.label} mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full px-6 py-2.5 font-semibold uppercase tracking-[0.12em] relative border transition-all duration-200 hover:scale-[1.03] hover:brightness-110 active:scale-[0.98] sm:mt-6 sm:tracking-[0.14em]`}
           style={primaryButtonStyle}
         >
@@ -712,263 +438,6 @@ export function GuestList() {
         </button>
       </fieldset>
     </section>
-
-      {isMounted && showSearchModal && createPortal(
-        <div
-          className="fixed inset-0 z-[9998] flex items-start justify-center overflow-hidden px-4 pb-6 pt-[max(4.75rem,11dvh)] backdrop-blur-[6px] animate-in fade-in sm:px-6 sm:pt-[max(5.5rem,13dvh)]"
-          style={{ background: LIGHT_OVERLAY }}
-          onClick={() => setShowSearchModal(false)}
-          role="presentation"
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="rsvp-search-title"
-            className="relative w-full max-w-[22.75rem] @container/guest-modal sm:max-w-md"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div
-              className="relative overflow-hidden rounded-[1.35rem]"
-              style={modalCardStyle}
-            >
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-6 top-0 h-px"
-                style={{
-                  background:
-                    "linear-gradient(to right, transparent, var(--color-welcome-gold), transparent)",
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowSearchModal(false)}
-                className="absolute right-3 top-3 z-10 rounded-full p-1.5 transition-colors hover:bg-[color-mix(in_srgb,var(--color-motif-deep)_10%,transparent)]"
-                style={{ color: palette.heading }}
-                aria-label="Close search"
-              >
-                <X className="h-4 w-4 sm:h-5 sm:w-5" />
-              </button>
-
-              <div className="px-5 pb-4 pt-6 sm:px-6 sm:pt-7">
-                <h2
-                  id="rsvp-search-title"
-                  className="welcome-title-lockup relative mx-auto w-full max-w-full text-center"
-                  style={
-                    {
-                      "--title-size": modalTitleSize.main,
-                      "--script-size": modalTitleSize.script,
-                    } as CSSProperties
-                  }
-                >
-                  <span className="sr-only">{copy.search.title} — {copy.search.script}</span>
-                  <span
-                    aria-hidden
-                    className={`${theSeasons.className} block uppercase leading-[0.78] tracking-[0.08em] min-[400px]:tracking-[0.11em] sm:tracking-[0.13em]`}
-                    style={{
-                      fontSize: "var(--title-size)",
-                      color: palette.heading,
-                    }}
-                  >
-                    {copy.search.title}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={`${aboveTheBeyond.className} relative z-10 mx-auto mt-1.5 block w-fit max-w-full px-1 leading-[0.88] sm:mt-2 sm:leading-[0.9]`}
-                    style={{
-                      fontSize: "var(--script-size)",
-                      color: palette.accent,
-                    }}
-                  >
-                    {copy.search.script}
-                  </span>
-                </h2>
-
-                <div className="mx-auto mt-3 flex items-center justify-center gap-1.5 sm:mt-4">
-                  <span className="h-px w-6 sm:w-8" style={dividerLineStyle} />
-                  <Heart className="h-3 w-3 sm:h-3.5 sm:w-3.5" style={{ color: palette.accent, fill: palette.accent }} aria-hidden />
-                  <span className="h-px w-6 sm:w-8" style={dividerLineStyle} />
-                </div>
-
-                <div ref={searchRef} className="relative mt-4 sm:mt-5">
-                  <Search
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
-                    style={{ color: palette.accent }}
-                  />
-                  <input
-                    id="rsvp-name-search"
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={copy.search.placeholder}
-                    autoFocus
-                    autoComplete="off"
-                    className="w-full rounded-full border bg-[var(--color-motif-soft)] py-2.5 pl-10 pr-4 font-goudy-italic text-[0.95rem] shadow-sm outline-none transition-all duration-200 placeholder:text-[color-mix(in_srgb,var(--color-motif-deep)_55%,transparent)] sm:py-3 sm:text-base"
-                    style={{
-                      borderColor: searchQuery ? GOLD : HAIRLINE,
-                      color: palette.heading,
-                      boxShadow: searchQuery
-                        ? "0 0 0 3px color-mix(in srgb, var(--color-welcome-gold) 28%, transparent)"
-                        : undefined,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {guestsLoadFailed && guests.length === 0 && !isFetchingGuests && (
-                <div
-                  className="border-t px-5 py-4 text-center sm:px-6 sm:py-5"
-                  style={{
-                    borderColor: HAIRLINE,
-                    background: innerSurfaceStyle.background,
-                  }}
-                >
-                  <p
-                    className={`font-goudy-italic mb-2 ${sectionType.textSnug}`}
-                    style={{ color: palette.body }}
-                  >
-                    {copy.messages.loadFailed}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => void loadGuests({ reload: true })}
-                    className={`${cinzel.className} inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-[0.68rem] font-semibold tracking-[0.12em] transition-all duration-200 hover:brightness-110`}
-                    style={primaryButtonStyle}
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" aria-hidden />
-                    Try again
-                  </button>
-                </div>
-              )}
-
-              {isFetchingGuests && guests.length === 0 && (
-                <div
-                  className="border-t px-5 py-4 text-center sm:px-6 sm:py-5"
-                  style={{
-                    borderColor: HAIRLINE,
-                    background: innerSurfaceStyle.background,
-                  }}
-                >
-                  <RefreshCw
-                    className="mx-auto mb-2 h-4 w-4 animate-spin"
-                    style={{ color: palette.accent }}
-                    aria-hidden
-                  />
-                  <p
-                    className={`font-goudy-italic ${sectionType.textSnug}`}
-                    style={{ color: palette.body }}
-                  >
-                    {copy.search.loading}
-                  </p>
-                </div>
-              )}
-
-              {searchQuery.trim() && filteredGuests.length > 0 && (
-                <div
-                  className="border-t"
-                  style={{
-                    borderColor: HAIRLINE,
-                    background: IVORY,
-                  }}
-                >
-                  {filteredGuests.slice(0, 6).map((guest, index) => (
-                    <button
-                      key={guest.id ?? index}
-                      type="button"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => handleSearchSelect(guest)}
-                      className="group flex w-full items-center gap-3 border-b px-5 py-3 text-left last:border-b-0 transition-colors hover:bg-[color-mix(in_srgb,var(--color-motif-deep)_8%,transparent)] sm:px-6 sm:py-3.5"
-                      style={{
-                        borderColor: HAIRLINE,
-                      }}
-                    >
-                      <div
-                        className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9"
-                        style={{ background: SAGE_GRADIENT }}
-                      >
-                        <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: IVORY }} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className="truncate font-goudy-italic text-[0.95rem] sm:text-base"
-                          style={{ color: BUTTON }}
-                        >
-                          <HighlightedName name={guest.Name} query={searchQuery} />
-                        </div>
-                        {guest.Email && guest.Email !== "Pending" && (
-                          <div
-                            className={`mt-0.5 truncate ${sectionType.label}`}
-                            style={{ color: TEAL_SOFT }}
-                          >
-                            {guest.Email}
-                          </div>
-                        )}
-                      </div>
-                      <ChevronRight
-                        className="h-4 w-4 flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-                        style={{ color: palette.accent }}
-                      />
-                    </button>
-                  ))}
-                  {filteredGuests.length > 6 && (
-                    <p
-                      className={`${cinzel.className} px-5 py-2.5 text-center text-[0.62rem] font-medium tracking-[0.14em] sm:px-6`}
-                      style={{ color: palette.accent }}
-                    >
-                      {copy.search.refine}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {searchQuery.trim() && filteredGuests.length === 0 && !isFetchingGuests && !(guestsLoadFailed && guests.length === 0) && (
-                <div
-                  className="border-t px-5 py-4 sm:px-6 sm:py-5"
-                  style={{
-                    borderColor: HAIRLINE,
-                    background: innerSurfaceStyle.background,
-                  }}
-                >
-                  <div className="mb-3 flex items-start gap-3">
-                    <div
-                      className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full"
-                      style={{ background: SAGE_GRADIENT }}
-                    >
-                      <UserPlus className="h-4 w-4" style={{ color: IVORY }} />
-                    </div>
-                    <div className="flex-1">
-                      <h4
-                        className={`${cinzel.className} text-[0.78rem] font-semibold tracking-[0.08em]`}
-                        style={{ color: palette.heading }}
-                      >
-                        {copy.search.notFoundTitle}
-                      </h4>
-                      <p
-                        className={`font-goudy-italic mt-1 ${sectionType.textSnug}`}
-                        style={{ color: palette.body }}
-                      >
-                        {copy.search.notFoundText}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRequestFormData({ ...requestFormData, Name: searchQuery })
-                      setShowRequestModal(true)
-                    }}
-                    className={`${cinzel.className} flex w-full items-center justify-center rounded-full py-2.5 text-[0.72rem] font-semibold tracking-[0.12em] border transition-all duration-200 hover:scale-[1.02] hover:brightness-110 active:scale-[0.98]`}
-                    style={primaryButtonStyle}
-                  >
-                    <UserPlus className="mr-2 h-3.5 w-3.5" />
-                    {copy.search.requestButton}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
 
       {/* RSVP Modal — portaled to escape motion/filter stacking context */}
       {isMounted && showModal && createPortal(
@@ -1041,7 +510,7 @@ export function GuestList() {
                     color: BUTTON,
                   }}
                 >
-                  {selectedGuest?.Name || copy.invite.scriptFallback}
+                  {copy.invite.scriptFallback}
                 </span>
               </h3>
 
@@ -1050,26 +519,9 @@ export function GuestList() {
                   className={`font-goudy-italic mx-auto mt-4 max-w-md sm:mt-5 ${sectionType.textSnug}`}
                   style={{ color: palette.body }}
                 >
-                  {fill(copy.invite.greeting, {
-                    name: <span style={{ color: BUTTON }}>{selectedGuest?.Name}</span>,
-                  })}
+                  {copy.invite.greeting}
                 </p>
               )}
-              <p
-                className={`font-goudy-italic mx-auto ${isCompactRsvp ? "mt-1 text-[0.8rem]" : `mt-2 ${sectionType.text}`}`}
-                style={{ color: palette.body }}
-              >
-                {fill(copy.invite.seats, {
-                  count: (
-                    <>
-                      <span className="font-semibold" style={{ color: palette.accent }}>
-                        {selectedGuest?.AllowedGuests || 1}
-                      </span>{" "}
-                      {(selectedGuest?.AllowedGuests || 1) === 1 ? copy.invite.seatSingular : copy.invite.seatPlural}
-                    </>
-                  ),
-                })}
-              </p>
             </div>
 
             {/* Modal Content */}
@@ -1165,6 +617,26 @@ export function GuestList() {
                   {/* Body — fits on screen; scrolls only as a last resort on very short screens */}
                   <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 md:px-7 ${isCompactRsvp ? "space-y-2.5" : "space-y-2.5 sm:space-y-3 md:space-y-4"}`}>
                     <div>
+                      <label className={modalLabelClass} htmlFor="rsvp-name" style={{ color: palette.heading }}>
+                        <User className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" style={{ color: palette.accent }} />
+                        <span>{copy.form.nameLabel}</span>
+                      </label>
+                      <input
+                        id="rsvp-name"
+                        type="text"
+                        name="Name"
+                        value={formData.Name}
+                        onChange={handleFormChange}
+                        autoComplete="name"
+                        aria-required="true"
+                        maxLength={120}
+                        placeholder={copy.form.namePlaceholder}
+                        className={modalInputClass}
+                        style={modalInputStyle}
+                      />
+                    </div>
+
+                    <div>
                       <label className={modalLabelClass} style={{ color: palette.heading }}>
                         <Sparkles className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" style={{ color: palette.accent }} />
                         <span>{copy.form.attendLabel}</span>
@@ -1173,7 +645,7 @@ export function GuestList() {
                         <button
                           type="button"
                           onClick={() =>
-                            setFormData((prev) => ({ ...prev, RSVP: "Yes", Guest: "1" }))
+                            setFormData((prev) => ({ ...prev, RSVP: "Yes", Guest: prev.Guest || "1" }))
                           }
                           className={`relative rounded-lg border-2 transition-all duration-300 ${isCompactRsvp ? "p-2" : "p-2 sm:p-2.5 md:p-3 lg:p-4"} ${
                             formData.RSVP === "Yes"
@@ -1235,6 +707,47 @@ export function GuestList() {
                         </button>
                       </div>
                     </div>
+
+                    {formData.RSVP === "Yes" && (selectedGuest?.AllowedGuests || 1) > 1 && (() => {
+                      const maxGuests = selectedGuest?.AllowedGuests || 1
+                      const chosen = Math.min(maxGuests, Math.max(1, parseInt(formData.Guest) || 1))
+                      return (
+                        <div>
+                          <label className={modalLabelClass} style={{ color: palette.heading }}>
+                            <Users className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" style={{ color: palette.accent }} />
+                            <span>{copy.form.guestsLabel}</span>
+                            <span className={`${sectionType.label} font-normal`} style={{ color: palette.body }}>
+                              {fillText(copy.form.guestsHint, { max: maxGuests })}
+                            </span>
+                          </label>
+                          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={copy.form.guestsLabel}>
+                            {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => {
+                              const picked = n === chosen
+                              return (
+                                <button
+                                  key={n}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={picked}
+                                  onClick={() => {
+                                    setFormData((prev) => ({ ...prev, Guest: String(n) }))
+                                    setCompanionStep(0)
+                                  }}
+                                  className={`${cinzel.className} inline-flex h-9 min-w-9 items-center justify-center rounded-full border px-2 text-sm font-semibold transition-all duration-200`}
+                                  style={
+                                    picked
+                                      ? { background: DEEP_GRADIENT, color: IVORY, borderColor: "transparent" }
+                                      : { background: IVORY, color: palette.heading, borderColor: HAIRLINE }
+                                  }
+                                >
+                                  {n}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )
+                    })()}
 
                     {formData.RSVP === "Yes" && companions.length > 0 && (() => {
                       const step = Math.min(companionStep, companions.length - 1)
@@ -1434,6 +947,27 @@ export function GuestList() {
                       </p>
                     </div>
 
+                    <div>
+                      <label className={modalLabelClass} htmlFor="rsvp-message" style={{ color: palette.heading }}>
+                        <MessageSquare className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" style={{ color: palette.accent }} />
+                        <span>{copy.form.messageLabel}</span>
+                        <span className={`${sectionType.label} font-normal`} style={{ color: palette.body }}>
+                          {copy.form.optional}
+                        </span>
+                      </label>
+                      <textarea
+                        id="rsvp-message"
+                        name="Message"
+                        value={formData.Message}
+                        onChange={handleFormChange}
+                        rows={isCompactRsvp ? 2 : 3}
+                        maxLength={500}
+                        placeholder={copy.form.messagePlaceholder}
+                        className={`${modalInputClass} resize-none`}
+                        style={modalInputStyle}
+                      />
+                    </div>
+
                   </div>
 
                   {/* Sticky footer — Submit is always visible */}
@@ -1619,8 +1153,7 @@ export function GuestList() {
                     onClick={() => {
                       setSuccess(null)
                       setShowModal(false)
-                      setSearchQuery("")
-                      setSelectedGuest(null)
+                                        setSelectedGuest(null)
                       setTimeout(() => {
                         const el = document.getElementById("messages")
                         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -1637,8 +1170,7 @@ export function GuestList() {
                     onClick={() => {
                       setSuccess(null)
                       setShowModal(false)
-                      setSearchQuery("")
-                      setSelectedGuest(null)
+                                        setSelectedGuest(null)
                     }}
                     className={`font-goudy-italic ${sectionType.label} tracking-wide transition-colors duration-200`}
                     style={{ color: palette.body }}
@@ -1652,265 +1184,9 @@ export function GuestList() {
         document.body
       )}
 
-        {/* Request to Join Modal */}
-        {isMounted && showRequestModal && createPortal(
-          <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden p-3 backdrop-blur-sm animate-in fade-in sm:p-4"
-            style={{ background: LIGHT_OVERLAY }}
-            onClick={handleCloseRequestModal}
-          >
-            <div
-              className="relative mx-1 flex w-full max-w-md flex-col overflow-visible rounded-xl animate-in zoom-in-95 duration-300 @container/guest-modal sm:mx-2 sm:max-w-lg sm:rounded-2xl md:mx-4"
-              style={modalCardStyle}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-5 top-0 h-px sm:inset-x-8"
-                style={{
-                  background:
-                    "linear-gradient(to right, transparent, var(--color-welcome-gold), transparent)",
-                }}
-              />
-
-              <div className="relative flex-shrink-0 px-4 pb-4 pt-5 text-center sm:px-6 sm:pb-5 sm:pt-6">
-                <button
-                  onClick={handleCloseRequestModal}
-                  className="absolute right-2 top-2 rounded-full p-1 transition-colors hover:bg-[color-mix(in_srgb,var(--color-motif-deep)_10%,transparent)] sm:right-3 sm:top-3 sm:p-1.5"
-                  style={{ color: palette.heading }}
-                  aria-label="Close"
-                >
-                  <X className="h-4 w-4 sm:h-5 sm:w-5" />
-                </button>
-
-                <div className="mx-auto mb-4 flex items-center justify-center gap-1.5 sm:mb-5">
-                  <span className="h-px w-6 sm:w-10" style={dividerLineStyle} />
-                  <UserPlus className="h-3 w-3 sm:h-3.5 sm:w-3.5" style={{ color: palette.accent }} aria-hidden />
-                  <span className="h-px w-6 sm:w-10" style={dividerLineStyle} />
-                </div>
-
-                <h3
-                  className="welcome-title-lockup relative mx-auto w-full max-w-full text-center"
-                  style={
-                    {
-                      "--title-size": modalTitleSize.main,
-                      "--script-size": modalTitleSize.script,
-                    } as CSSProperties
-                  }
-                >
-                  <span
-                    className={`${theSeasons.className} block uppercase leading-[0.78] tracking-[0.08em] min-[400px]:tracking-[0.11em] sm:tracking-[0.13em] pb-1 sm:pb-1.5`}
-                    style={{ fontSize: "var(--title-size)", color: palette.heading }}
-                  >
-                    {copy.request.title}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={`${aboveTheBeyond.className} mx-auto block w-fit max-w-full px-1 leading-[0.88] sm:leading-[0.9] mt-2 sm:mt-2.5 md:mt-3`}
-                    style={{
-                      fontSize: "var(--script-size)",
-                      color: palette.accent,
-                    }}
-                  >
-                    {copy.request.script}
-                  </span>
-                </h3>
-
-                <p
-                  className={`font-goudy-italic mx-auto mt-4 max-w-md sm:mt-5 ${sectionType.textSnug}`}
-                  style={{ color: palette.body }}
-                >
-                  {requestFormData.Name
-                    ? fill(copy.request.greetingNamed, {
-                        name: <span style={{ color: palette.heading }}>{requestFormData.Name}</span>,
-                      })
-                    : copy.request.greeting}
-                </p>
-              </div>
-
-              <div className="px-4 pb-4 sm:px-6 sm:pb-5 md:px-7 md:pb-6">
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    handleSubmitRequest()
-                  }}
-                  className="space-y-2.5 sm:space-y-3 md:space-y-4"
-                >
-                  <div>
-                    <label className={modalLabelClass} style={{ color: palette.heading }}>
-                      <User className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" style={{ color: palette.accent }} />
-                      <span>{copy.request.nameLabel}</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="Name"
-                      value={requestFormData.Name}
-                      onChange={(e) => setRequestFormData({ ...requestFormData, Name: e.target.value })}
-                      required
-                      placeholder={copy.request.namePlaceholder}
-                      className={modalInputClass}
-                      style={modalInputStyle}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={modalLabelClass} style={{ color: palette.heading }}>
-                      <Mail className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" style={{ color: palette.accent }} />
-                      <span>{copy.request.emailLabel}</span>
-                      <span className={`${sectionType.label} font-normal`} style={{ color: palette.body }}>
-                        {copy.request.optional}
-                      </span>
-                    </label>
-                    <input
-                      type="email"
-                      name="Email"
-                      value={requestFormData.Email}
-                      onChange={(e) => setRequestFormData({ ...requestFormData, Email: e.target.value })}
-                      placeholder={copy.request.emailPlaceholder}
-                      className={modalInputClass}
-                      style={modalInputStyle}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={modalLabelClass} style={{ color: palette.heading }}>
-                      <Phone className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" style={{ color: palette.accent }} />
-                      <span>{copy.request.phoneLabel}</span>
-                      <span className={`${sectionType.label} font-normal`} style={{ color: palette.body }}>
-                        {copy.request.optional}
-                      </span>
-                    </label>
-                    <input
-                      type="tel"
-                      name="Phone"
-                      value={requestFormData.Phone}
-                      onChange={(e) => setRequestFormData({ ...requestFormData, Phone: e.target.value })}
-                      placeholder={copy.request.phonePlaceholder}
-                      className={modalInputClass}
-                      style={modalInputStyle}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={modalLabelClass} style={{ color: palette.heading }}>
-                      <Users className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" style={{ color: palette.accent }} />
-                      <span>{copy.request.guestsLabel}</span>
-                    </label>
-                    <input
-                      type="number"
-                      name="Guest"
-                      value={requestFormData.Guest}
-                      onChange={(e) => setRequestFormData({ ...requestFormData, Guest: e.target.value })}
-                      min="1"
-                      required
-                      placeholder={copy.request.guestsPlaceholder}
-                      className={modalInputClass}
-                      style={modalInputStyle}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={modalLabelClass} style={{ color: palette.heading }}>
-                      <MessageSquare className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" style={{ color: palette.accent }} />
-                      <span>{copy.request.messageLabel}</span>
-                      <span className={`${sectionType.label} font-normal`} style={{ color: palette.body }}>
-                        {copy.request.optional}
-                      </span>
-                    </label>
-                    <textarea
-                      name="Message"
-                      value={requestFormData.Message}
-                      onChange={(e) => setRequestFormData({ ...requestFormData, Message: e.target.value })}
-                      placeholder={copy.request.messagePlaceholder}
-                      rows={3}
-                      className={`${modalInputClass} resize-none`}
-                      style={modalInputStyle}
-                    />
-                  </div>
-
-                  <div className="pt-2 sm:pt-3">
-                    <button
-                      type="submit"
-                      disabled={isLoading}
-                      className={`${cinzel.className} flex w-full items-center justify-center gap-1.5 rounded-full border py-2.5 ${sectionType.label} font-semibold uppercase tracking-[0.2em] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-70 sm:gap-2 sm:py-3`}
-                      style={primaryButtonStyle}
-                    >
-                      {isLoading ? (
-                        <>
-                          <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
-                          <span className="text-xs sm:text-sm">{copy.request.submitting}</span>
-                        </>
-                      ) : (
-                        <>
-                          <UserPlus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                          <span className="text-xs sm:text-sm">{copy.request.submit}</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              {/* Enhanced Success Overlay */}
-              {requestSuccess && (
-                <div className="absolute inset-0 bg-motif-soft/98 backdrop-blur-md flex items-center justify-center z-50 animate-in fade-in duration-300 p-2 sm:p-3 md:p-4">
-                  <div className="text-center p-3 sm:p-4 md:p-5 lg:p-6 max-w-sm mx-auto">
-                    {/* Enhanced Icon Circle */}
-                    <div className="relative inline-flex items-center justify-center mb-3 sm:mb-4">
-                      {/* Animated rings */}
-                      <div className="absolute inset-0 rounded-full border-2 border-motif-deep/20 animate-ping" />
-                      <div className="absolute inset-0 rounded-full border-2 border-motif-deep/30" />
-                      {/* Icon container */}
-                      <div className="relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 rounded-full flex items-center justify-center shadow-xl" style={{ background: DEEP_GRADIENT }}>
-                        <CheckCircle className="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 lg:h-10 lg:w-10" style={{ color: IVORY }} strokeWidth={2.5} />
-                      </div>
-                    </div>
-                    
-                    {/* Title */}
-                    <h4 className={`${theSeasons.className} mb-2 uppercase tracking-[0.12em] sm:mb-3 ${sectionType.subheader}`} style={{ color: palette.heading }}>
-                      {copy.request.sentTitle}
-                    </h4>
-                    
-                    {/* Message */}
-                    <div className="space-y-1 sm:space-y-1.5 mb-2 sm:mb-3">
-                      <p className={`font-goudy-italic font-medium ${sectionType.text}`} style={{ color: palette.body }}>
-                        {copy.request.sentText}
-                      </p>
-                      <p className={`font-goudy-italic ${sectionType.label}`} style={{ color: TEAL_SOFT }}>
-                        {copy.request.sentSubtext}
-                      </p>
-                    </div>
-                    
-                    {/* Subtle closing indicator */}
-                    <div className="flex items-center justify-center gap-1 sm:gap-1.5 mt-2 sm:mt-3">
-                      <div className="w-0.5 h-0.5 sm:w-1 sm:h-1 bg-motif-deep/60 rounded-full animate-pulse" />
-                      <p className={`text-motif-deep/70 ${sectionType.label}`}>
-                        {copy.request.autoClose}
-                      </p>
-                      <div className="w-0.5 h-0.5 sm:w-1 sm:h-1 bg-motif-deep/60 rounded-full animate-pulse" />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Error message */}
-              {error && !requestSuccess && (
-                <div className="px-2 sm:px-2.5 md:px-4 lg:px-6 xl:px-8 pb-2 sm:pb-2.5 md:pb-4 lg:pb-6">
-                  <div className="rounded-xl border p-2 sm:p-2.5 md:p-3 lg:p-4" style={noticeStyle}>
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <AlertCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5 flex-shrink-0" style={{ color: TEAL }} />
-                      <span className={`font-goudy-italic font-semibold ${sectionType.text}`}>{error}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>,
-        document.body
-      )}
 
       {/* Floating Status Messages (outside modals) */}
-      {success && !showModal && !showRequestModal && !requestSuccess && (
+      {success && !showModal && (
         <div className="fixed top-16 sm:top-20 left-1/2 transform -translate-x-1/2 z-50 max-w-md w-full mx-2 sm:mx-4">
           <div
             className="rounded-xl border p-2 shadow-lg animate-in slide-in-from-top sm:p-3 md:p-4"

@@ -205,10 +205,50 @@
         "policyHash": "sha256:00b63b2f746eb8b9095bbd5e1dbae4ddd74fd92a6740b72f59f4069fbfda4737"
       },
       "hash": "sha256:4e12b279e98dce73fdcdcd28a34eda471bf46a69b4f09188163cbd09bf79791b"
+    },
+    {
+      "payload": {
+        "receiptId": "sha256:aaa9cee633e6d13545a693256ac9ecd2ae964d861de1f26b2fac87e5ec7bc34a",
+        "previousReceiptHash": "sha256:4e12b279e98dce73fdcdcd28a34eda471bf46a69b4f09188163cbd09bf79791b",
+        "sequence": 5,
+        "issuedAt": 1796308600607,
+        "request": {
+          "identity": {
+            "id": "legacy-cli",
+            "type": "legacy"
+          },
+          "action": {
+            "type": "mcp.tool.call",
+            "resource": "hooks_intelligence_verified-ingest",
+            "tool": "hooks_intelligence_verified-ingest",
+            "server": "ruflo",
+            "network": false,
+            "destructive": false
+          },
+          "context": {
+            "metadata": {
+              "inputDigest": "sha256:b72ed13cb525af2592de7b88e763277fa14592edc468666510c59a8cf02dd505"
+            },
+            "now": 1796308600607
+          },
+          "requestId": "c625044e-60d7-40d0-b4ab-615bc25e5b73"
+        },
+        "decision": {
+          "requestId": "c625044e-60d7-40d0-b4ab-615bc25e5b73",
+          "outcome": "allowed",
+          "enforcedOutcome": "allowed",
+          "mode": "legacy",
+          "reason": "legacy-default-allow",
+          "matchedRules": [],
+          "obligations": []
+        },
+        "policyHash": "sha256:00b63b2f746eb8b9095bbd5e1dbae4ddd74fd92a6740b72f59f4069fbfda4737"
+      },
+      "hash": "sha256:866bfbd5513d3f4173cb545eeb43a217e298bb73b39f0db42897d0a6b8df5b24"
     }
   ],
   "migratedAt": 1795988936998,
   "migratedFrom": "pre-ADR-324; capabilities=.swarm/memory.db",
-  "ledgerLength": 5,
-  "ledgerHead": "sha256:4e12b279e98dce73fdcdcd28a34eda471bf46a69b4f09188163cbd09bf79791b"
+  "ledgerLength": 6,
+  "ledgerHead": "sha256:866bfbd5513d3f4173cb545eeb43a217e298bb73b39f0db42897d0a6b8df5b24"
 }
