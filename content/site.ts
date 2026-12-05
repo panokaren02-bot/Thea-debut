@@ -152,7 +152,7 @@ const VENUE_CARDS = {
 
 // ── RSVP & contact ──────────────────────────────────────────────────────────
 const RSVP = {
-  deadline: "December 6, 2026", // ⚠ check — not in the brief
+  deadline: "December 10, 2026", // ⚠ check — not in the brief
   coordinator: "{celebrant}'s family", // {celebrant} → nickname
   phone: "to be announced",
 }
@@ -880,7 +880,7 @@ export const siteConfig = {
       "Cotillion Dancer": "Cotillion Dancers",
     } as Record<string, string>,
   },
-  // RSVP / guest list (components/sections/guest-list.tsx) — card, RSVP form and all modals.
+  // RSVP / guest list (components/sections/guest-list.tsx) — card, search, RSVP form and all modals.
   // Placeholders: {name}, {count}, {n}, {celebrant}. The deadline comes from details.rsvp.deadline.
   rsvp: {
     headerOrnament: DECOR.headerOrnament, // "" to hide
@@ -889,10 +889,23 @@ export const siteConfig = {
     intro: "Kindly confirm your attendance so a seat can be saved for you on this magical night.",
     deadlineLabel: "RSVP Deadline",
     openButton: "Tap here to respond",
+    search: {
+      title: "RSVP",
+      script: "Find your Name",
+      placeholder: "Begin with your first name",
+      loading: "Preparing the guest list. We'll keep trying until names appear.",
+      refine: "Keep typing to refine results",
+      notFoundTitle: "Not finding your name?",
+      notFoundText: "I'd love to have you there. Send a request to join the celebration.",
+      requestButton: "Request to Join",
+    },
     invite: {
       title: "You are Invited",
       scriptFallback: "to my debut",
-      greeting: "You are invited to {celebrant}'s debut! Please fill in your details below.",
+      greeting: "Hello {name}, you are invited to {celebrant}'s debut!",
+      seats: "We've reserved {count} for you.",
+      seatSingular: "seat",
+      seatPlural: "seats",
     },
     responded: {
       title: "Thank You for Responding!",
@@ -903,8 +916,6 @@ export const siteConfig = {
       closeButton: "Close",
     },
     form: {
-      nameLabel: "Your Name *",
-      namePlaceholder: "Enter your full name",
       attendLabel: "Can you attend? *",
       yes: "Yes!",
       no: "Sorry, No",
@@ -926,12 +937,6 @@ export const siteConfig = {
       phoneLabel: "Phone Number *",
       phonePlaceholder: "09XX XXX XXXX",
       phoneNote: "For debut updates only. Your number stays private and will never be shown to other guests.",
-      guestsLabel: "Number of Guests *",
-      guestsHint: "Including you — up to {max}",
-      maxGuests: 5, // most seats one RSVP can claim
-      messageLabel: "Leave a Message for {celebrant}",
-      optional: "(Optional)",
-      messagePlaceholder: "Write your wishes, prayer, or kind words for {celebrant}...",
       submitting: "Submitting...",
       submit: "Submit RSVP",
     },
@@ -953,11 +958,36 @@ export const siteConfig = {
       messageButton: "Leave a Message",
       laterButton: "Maybe later — close",
     },
+    request: {
+      title: "Request",
+      script: "to join",
+      greetingNamed: "Hi {name} — want to celebrate with us? Send a request!",
+      greeting: "Want to celebrate with us? Send a request!",
+      optional: "(Optional)",
+      nameLabel: "Full Name *",
+      namePlaceholder: "Enter your full name",
+      emailLabel: "Email Address",
+      emailPlaceholder: "your.email@example.com",
+      phoneLabel: "Phone Number",
+      phonePlaceholder: "+63 912 345 6789",
+      guestsLabel: "Number of Guests *",
+      guestsPlaceholder: "How many guests?",
+      messageLabel: "Message",
+      messagePlaceholder: "Share why you'd like to join...",
+      submitting: "Submitting...",
+      submit: "Send Request",
+      sentTitle: "Request Sent!",
+      sentText: "Your request has been received",
+      sentSubtext: "The family will review it and get back to you soon",
+      autoClose: "This will close automatically",
+    },
     messages: {
       thankYou: "Thank you for your response!",
+      requestSubmitted: "Request submitted! The family will review and get back to you.",
       loadFailed: "Failed to load guest list",
       selectAttendance: "Please select if you can attend",
       nameRequired: "Name is required",
+      requestFailed: "Failed to submit request. Please try again.",
       submitFailed: "We couldn't save your RSVP. Please check your connection and try again.",
     },
   },
